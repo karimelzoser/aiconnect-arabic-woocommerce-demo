@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ops Desk — intake, triage and routing console</title>
+<meta name="description" content="A working workflow-automation console: submit a request and watch validation, enrichment, routing, SLA assignment and the audit log happen step by step.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#17191c;--steel:#5c6670;--line:#e2e5e8;--paper:#fff;--bg:#f4f5f6;--accent:#b63d00;
+    --ok:#177245;--warn:#9a6a00;--bad:#b3261e;--radius:14px}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,"Segoe UI",sans-serif}
+  .wrap{max-width:1180px;margin:auto;padding-inline:20px}
+  header.site{background:var(--ink);color:#e8ebee}
+  header.site .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .mark{width:38px;height:38px;border-radius:10px;background:#ff6b1a;display:grid;place-items:center;flex:none}
+  .brand b{color:#fff;font-size:17px;display:block;line-height:1.25}
+  .brand span{font-size:12.5px;color:#aeb7bf}
+  header.site a{color:#cfd6dc;text-decoration:none;font-size:14px;font-weight:500}
+  header.site a:hover{color:#fff}
+  .intro{padding:34px 0 6px}
+  h1{margin:0 0 10px;font-size:clamp(26px,3.6vw,38px);letter-spacing:-.01em}
+  .lead{margin:0;max-width:46em;font-size:16px;line-height:1.7;color:#3d454d}
+  .flow{display:flex;align-items:stretch;gap:0;margin:26px 0 6px;overflow-x:auto;padding-bottom:6px}
+  .step{flex:1;min-width:138px;background:var(--paper);border:1px solid var(--line);padding:14px 16px;position:relative}
+  .step:first-child{border-radius:var(--radius) 0 0 var(--radius)}
+  .step:last-child{border-radius:0 var(--radius) var(--radius) 0}
+  .step+.step{border-left:0}
+  .step .n{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--accent);font-weight:500}
+  .step b{display:block;font-size:14.5px;margin:3px 0 3px}
+  .step span{font-size:12.5px;color:var(--steel);line-height:1.55;display:block}
+  .step.active{background:#fdf0e9;border-color:#f0c9ae}
+  .layout{display:grid;grid-template-columns:380px 1fr;gap:18px;padding:20px 0 8px;align-items:start}
+  @media(max-width:920px){.layout{grid-template-columns:1fr}}
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .panel h2{margin:0 0 4px;font-size:17px}
+  .panel .sub{margin:0 0 18px;font-size:13.5px;color:var(--steel);line-height:1.65}
+  label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
+  input,select,textarea{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;
+    font:inherit;font-size:14.5px;background:#fff;color:var(--ink)}
+  textarea{resize:vertical;min-height:74px}
+  input:focus,select:focus,textarea:focus{outline:2px solid #f0c9ae;border-color:var(--accent)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .submit{margin-top:18px;width:100%;padding:13px;border:0;border-radius:10px;background:var(--accent);
+    color:#fff;font:inherit;font-weight:600;font-size:15px;cursor:pointer}
+  .submit:hover{background:#9c3400}
+  .submit:disabled{opacity:.55;cursor:default}
+  .presets{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+  .preset{font:inherit;font-size:12.5px;font-weight:500;background:var(--bg);border:1px solid var(--line);
+    border-radius:999px;padding:6px 12px;cursor:pointer;color:#3d454d}
+  .preset:hover{border-color:var(--accent);color:var(--accent)}
+  .board{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:720px){.board{grid-template-columns:1fr}}
+  .col{background:#eceef0;border-radius:var(--radius);padding:14px;min-height:180px}
+  .col h3{margin:0 0 12px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--steel);
+    display:flex;justify-content:space-between}
+  .ticket{background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:14px;margin-bottom:11px;
+    animation:rise .3s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  .ticket .top{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px}
+  .tid{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--steel)}
+  .prio{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px}
+  .prio.urgent{background:#fbe9e7;color:var(--bad)} .prio.high{background:#fdf0e9;color:var(--accent)}
+  .prio.normal{background:#eef1f3;color:#454e57} .prio.low{background:#eef1f3;color:var(--steel)}
+  .ticket b{font-size:14.5px;line-height:1.45;display:block}
+  .ticket p{margin:5px 0 9px;font-size:13px;color:var(--steel);line-height:1.6}
+  .meta{font-size:12.5px;line-height:1.9;color:#454e57;border-top:1px solid var(--line);padding-top:8px}
+  .meta b{display:inline;font-size:12.5px;color:var(--ink)}
+  .advance{margin-top:10px;width:100%;padding:8px;border:1.5px solid var(--line);background:#fff;border-radius:8px;
+    font:inherit;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink)}
+  .advance:hover{border-color:var(--ink)}
+  .log{margin-top:18px}
+  .log ol{margin:0;padding:0;list-style:none;font-family:"IBM Plex Mono",monospace;font-size:12.5px;line-height:2;color:#3d454d;
+    max-height:230px;overflow-y:auto}
+  .log .t{color:var(--steel)} .log .ok{color:var(--ok);font-weight:500} .log .warn{color:var(--warn);font-weight:500}
+  .ask{margin:18px 0 0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .chip{font:inherit;font-size:13px;font-weight:500;background:#fff;border:1.5px solid var(--line);
+    border-radius:999px;padding:8px 14px;cursor:pointer}
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+  #answer{background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:16px 18px;
+    font-size:14.5px;line-height:1.75;white-space:pre-wrap;min-height:64px}
+  footer{padding:30px 0 46px;color:var(--steel);font-size:13px;line-height:1.8}
+</style>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 6h7M4 12h16M4 18h10" stroke="#17191c" stroke-width="2.4" stroke-linecap="round"/><circle cx="17" cy="6" r="2.6" fill="#17191c"/><circle cx="18" cy="18" r="2.6" fill="#17191c"/></svg></span>
+    <span><b>Ops Desk</b><span>Workflow automation console</span></span>
+  </div>
+  <a href="index.html">← All demos</a>
+</div></header>
+
+<div class="wrap">
+  <section class="intro">
+    <h1>Every request routed, owned, and logged — automatically</h1>
+    <p class="lead">This is the shape of the automation I build for operations teams: one intake for
+      every channel, rules that validate and enrich each request, routing to the right owner with a
+      response target, and an audit trail a manager can actually read. Submit one and watch it move.</p>
+    <div class="flow" id="flow" aria-label="Automation steps">
+      <div class="step"><span class="n">01</span><b>Intake</b><span>Form, WhatsApp, email, CRM — one door</span></div>
+      <div class="step"><span class="n">02</span><b>Validate</b><span>Missing fields bounce back, not downstream</span></div>
+      <div class="step"><span class="n">03</span><b>Enrich</b><span>Account, history and value attached</span></div>
+      <div class="step"><span class="n">04</span><b>Route</b><span>Owner + priority from rules, not vibes</span></div>
+      <div class="step"><span class="n">05</span><b>Notify</b><span>Owner pinged, customer acknowledged</span></div>
+      <div class="step"><span class="n">06</span><b>Log</b><span>Every step written to the audit trail</span></div>
+    </div>
+  </section>
+
+  <div class="layout">
+    <form class="panel" id="intake" novalidate>
+      <h2>New request</h2>
+      <p class="sub">Try a preset, or write your own. Mention “urgent”, a refund, or an outage and watch the routing change.</p>
+      <label for="name">Requester</label>
+      <input id="name" value="Sara — BrightMart (existing client)" autocomplete="off">
+      <div class="row2">
+        <div>
+          <label for="channel">Channel</label>
+          <select id="channel">
+            <option>WhatsApp</option><option>Email</option><option>Web form</option>
+            <option>Instagram</option><option>Internal</option>
+          </select>
+        </div>
+        <div>
+          <label for="topic">Topic</label>
+          <select id="topic">
+            <option value="billing">Billing / refund</option>
+            <option value="technical">Technical issue</option>
+            <option value="sales">New sales enquiry</option>
+            <option value="onboarding">Onboarding</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+      </div>
+      <label for="message">Message</label>
+      <textarea id="message">Customer was charged twice for the same order and wants a refund today.</textarea>
+      <button class="submit" id="submit" type="submit">Run it through the workflow</button>
+      <div class="presets">
+        <button class="preset" type="button" data-preset="outage">Urgent outage</button>
+        <button class="preset" type="button" data-preset="lead">New lead, Gulf</button>
+        <button class="preset" type="button" data-preset="onboard">Onboarding docs</button>
+        <button class="preset" type="button" data-preset="vague">Vague request</button>
+      </div>
+    </form>
+
+    <div>
+      <div class="board" id="board">
+        <div class="col" data-col="triaged"><h3>Triaged <span data-count>0</span></h3><div data-cards></div></div>
+        <div class="col" data-col="working"><h3>In progress <span data-count>0</span></h3><div data-cards></div></div>
+        <div class="col" data-col="done"><h3>Resolved <span data-count>0</span></h3><div data-cards></div></div>
+      </div>
+
+      <div class="panel log">
+        <h2>Audit log</h2>
+        <p class="sub">What the workflow did, in order. In production this lands in the CRM and a sheet the ops lead checks each morning.</p>
+        <ol id="log"></ol>
+      </div>
+
+      <div class="panel ask">
+        <h2>Ask the ops policy</h2>
+        <p class="sub">Answers come from the policy table behind this demo — the same table the routing rules read.</p>
+        <div class="chips">
+          <button class="chip" type="button">What is the response target for billing?</button>
+          <button class="chip" type="button">When does a ticket escalate?</button>
+          <button class="chip" type="button">Which channels are supported?</button>
+          <button class="chip" type="button">Who owns technical issues?</button>
+        </div>
+        <div id="answer">Pick a question above.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Built by Karim Ahmed Mabrouk — n8n, CRM and WhatsApp automation, remote.
+    This page runs its rules in the browser so you can test it anywhere; in production the same
+    steps run as an n8n workflow against the live CRM, with the model key and credentials server-side.
+    Owners, targets and policies shown are sample operating policy.
+  </footer>
+</div>
+
+<script>
+// Sample operating policy. The routing rules and the policy answers both
+// read from this table, so they can never disagree with each other.
+const POLICY = {
+  billing:    { owner:'Finance desk',    sla:'4 working hours',  queue:'Billing' },
+  technical:  { owner:'Support engineering', sla:'2 working hours', queue:'Technical' },
+  sales:      { owner:'Sales — Gulf & Egypt', sla:'1 working hour', queue:'Sales' },
+  onboarding: { owner:'Client success',  sla:'1 working day',    queue:'Onboarding' },
+  other:      { owner:'Ops coordinator', sla:'1 working day',    queue:'General' },
+};
+const CHANNELS = ['WhatsApp', 'Email', 'Web form', 'Instagram', 'Internal'];
+const ESCALATION = 'A ticket escalates to the ops lead when it passes its response target untouched, ' +
+  'when the requester writes again before a first reply, or immediately when the message signals an ' +
+  'outage, a payment failure, or a legal/compliance risk. Escalation reassigns the owner and notifies ' +
+  'the ops lead on WhatsApp and email.';
+
+const PRESETS = {
+  outage:  { name:'Omar — logistics client', channel:'WhatsApp', topic:'technical',
+             message:'Urgent: checkout is down, orders are failing right now.' },
+  lead:    { name:'Layla — retail group, Dubai', channel:'Web form', topic:'sales',
+             message:'We run three stores and want WhatsApp ordering with CRM follow-up. Can we see a demo this week?' },
+  onboard: { name:'Mina — new clinic client', channel:'Email', topic:'onboarding',
+             message:'Signed yesterday. Which documents do you need from us to start?' },
+  vague:   { name:'Unknown', channel:'Instagram', topic:'other',
+             message:'hi, need help with the thing' },
+};
+
+let seq = 1041;
+const logEl = document.getElementById('log');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function log(text, cls) {
+  const li = document.createElement('li');
+  const time = new Date().toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+  li.innerHTML = '<span class="t">' + time + '</span>  <span class="' + (cls || '') + '">' + esc(text) + '</span>';
+  logEl.prepend(li);
+}
+
+function classify(topic, message) {
+  const m = message.toLowerCase();
+  const urgent = /urgent|down|outage|failing|today|asap|immediately/.test(m);
+  const money = /refund|charged|payment|invoice|billing/.test(m);
+  let priority = 'normal';
+  if (urgent && (topic === 'technical' || money)) priority = 'urgent';
+  else if (urgent || money || topic === 'sales') priority = 'high';
+  else if (message.trim().length < 25) priority = 'low';
+  return { priority, urgent, money };
+}
+
+function refreshCounts() {
+  document.querySelectorAll('.col').forEach(col => {
+    col.querySelector('[data-count]').textContent = col.querySelectorAll('.ticket').length;
+  });
+}
+
+function ticketCard(t, startStage) {
+  const el = document.createElement('article');
+  el.className = 'ticket';
+  el.innerHTML =
+    '<div class="top"><span class="tid">' + t.id + ' · ' + esc(t.channel) + '</span>' +
+    '<span class="prio ' + t.priority + '">' + t.priority + '</span></div>' +
+    '<b>' + esc(t.name) + '</b><p>' + esc(t.message) + '</p>' +
+    '<div class="meta">Owner <b>' + esc(t.owner) + '</b><br>Queue <b>' + esc(t.queue) + '</b>' +
+    ' · first reply within <b>' + esc(t.sla) + '</b><br>Next step: ' + esc(t.next) + '</div>' +
+    '<button class="advance" type="button"></button>';
+  const btn = el.querySelector('.advance');
+  const stages = [['triaged', 'Start work →'], ['working', 'Mark resolved →'], ['done', null]];
+  let stage = startStage || 0;
+  const paint = () => {
+    const label = stages[stage][1];
+    btn.style.display = label ? '' : 'none';
+    btn.textContent = label || '';
+  };
+  paint();
+  btn.addEventListener('click', () => {
+    stage += 1;
+    document.querySelector('[data-col="' + stages[stage][0] + '"] [data-cards]').appendChild(el);
+    log(t.id + ' moved to ' + stages[stage][0] + ' by ' + t.owner + '.', 'ok');
+    paint(); refreshCounts();
+  });
+  return el;
+}
+
+function lightFlow(index) {
+  document.querySelectorAll('#flow .step').forEach((s, i) =>
+    s.classList.toggle('active', i === index));
+}
+
+async function runWorkflow(ev) {
+  ev.preventDefault();
+  const name = document.getElementById('name').value.trim();
+  const channel = document.getElementById('channel').value;
+  const topic = document.getElementById('topic').value;
+  const message = document.getElementById('message').value.trim();
+  const btn = document.getElementById('submit');
+  btn.disabled = true;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const id = 'REQ-' + (++seq);
+
+  lightFlow(0); log(id + ' received via ' + channel + ' from ' + (name || 'unknown requester') + '.');
+  await wait(420);
+
+  lightFlow(1);
+  const noName = !name || /^unknown$/i.test(name);
+  const noDetail = message.length < 12 ||
+    (topic === 'other' && !/order|refund|payment|account|demo|price|help with (my|the) (order|account|payment)/i.test(message) && message.length < 45);
+  if (noName || noDetail) {
+    log(id + ' failed validation: requester or detail missing — auto-reply sent asking for the missing piece, ticket held.', 'warn');
+    document.getElementById('answer').textContent =
+      'That request was held at validation: the workflow replies asking for the missing detail instead of ' +
+      'creating a ticket nobody can act on. Add a name and a sentence of detail, then run it again.';
+    lightFlow(-1); btn.disabled = false; return;
+  }
+  log(id + ' validated: requester, channel and detail present.', 'ok');
+  await wait(420);
+
+  lightFlow(2);
+  const known = /existing|client|signed|store|clinic|group/i.test(name + ' ' + message);
+  log(id + ' enriched: ' + (known ? 'matched to an existing account, history attached.' : 'no account match — flagged as new contact.'));
+  await wait(420);
+
+  lightFlow(3);
+  const policy = POLICY[topic];
+  const { priority, urgent } = classify(topic, message);
+  const owner = priority === 'urgent' ? policy.owner + ' + ops lead (escalated)' : policy.owner;
+  const next = topic === 'sales' ? 'send demo invite and qualify budget/timeline'
+    : topic === 'billing' ? 'verify the charge in the payment gateway, then refund or explain'
+    : topic === 'technical' ? 'reproduce, post status update to the requester'
+    : topic === 'onboarding' ? 'send the document checklist and book the kickoff'
+    : 'clarify the request, then re-route';
+  log(id + ' routed: ' + policy.queue + ' queue, priority ' + priority + ', owner ' + owner + '.', priority === 'urgent' ? 'warn' : 'ok');
+  await wait(420);
+
+  lightFlow(4);
+  log(id + ' notified: owner pinged on WhatsApp; requester acknowledged on ' + channel +
+      ' with a first-reply target of ' + policy.sla + '.');
+  await wait(420);
+
+  lightFlow(5);
+  document.querySelector('[data-col="triaged"] [data-cards]')
+    .prepend(ticketCard({ id, name, channel, message, priority, owner, queue: policy.queue, sla: policy.sla, next }));
+  refreshCounts();
+  log(id + ' logged to CRM and audit trail. Done.', 'ok');
+  if (urgent) log(id + ' note: urgency keywords detected — escalation timer armed at half the response target.', 'warn');
+  await wait(500);
+  lightFlow(-1); btn.disabled = false;
+}
+
+document.getElementById('intake').addEventListener('submit', runWorkflow);
+document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+  const p = PRESETS[b.dataset.preset];
+  document.getElementById('name').value = p.name;
+  document.getElementById('channel').value = p.channel;
+  document.getElementById('topic').value = p.topic;
+  document.getElementById('message').value = p.message;
+}));
+
+function policyAnswer(q) {
+  const m = q.toLowerCase();
+  for (const [key, p] of Object.entries(POLICY)) {
+    if (m.includes(key) || (key === 'technical' && m.includes('technical'))) {
+      if (m.includes('who') || m.includes('own')) return key[0].toUpperCase() + key.slice(1) + ' requests are owned by ' + p.owner + ' (' + p.queue + ' queue).';
+      return 'First reply target for ' + key + ': ' + p.sla + '. Owner: ' + p.owner + '.';
+    }
+  }
+  if (m.includes('escalat')) return ESCALATION;
+  if (m.includes('channel')) return 'Supported intake channels: ' + CHANNELS.join(', ') +
+    '. All of them land in the same queue with the same rules — no channel is a black hole.';
+  return 'I answer from the policy table: response targets, owners, escalation and channels. Try one of the questions above.';
+}
+document.querySelectorAll('.chip').forEach(chip => chip.addEventListener('click', () => {
+  document.getElementById('answer').textContent = policyAnswer(chip.textContent);
+}));
+
+// Seed the board so it reads like a working desk, not an empty template.
+[
+  { id:'REQ-1040', name:'Huda — pharmacy chain', channel:'WhatsApp', priority:'high',
+    message:'Abandoned-cart messages stopped going out after the catalogue update.',
+    owner:'Support engineering', queue:'Technical', sla:POLICY.technical.sla,
+    next:'check the catalogue sync job, then re-send the queue' },
+  { id:'REQ-1041', name:'Tarek — fashion store, Riyadh', channel:'Web form', priority:'normal',
+    message:'Wants order updates on WhatsApp in Arabic for Saudi customers.',
+    owner:'Sales — Gulf & Egypt', queue:'Sales', sla:POLICY.sales.sla,
+    next:'send demo invite and qualify budget/timeline' },
+].forEach(t => document.querySelector('[data-col="working"] [data-cards]').appendChild(ticketCard(t, 1)));
+refreshCounts();
+log('Ops Desk ready. Policy table loaded: 5 queues, ' + CHANNELS.length + ' channels.', 'ok');
+</script>
+</body>
+</html>

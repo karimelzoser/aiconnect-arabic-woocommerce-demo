@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian Pay — business payments for the Gulf</title>
+<meta name="description" content="Bilingual (English/Arabic RTL) fintech product desk for Gulf businesses: accounts, payment links and cards, with answers from the product catalogue.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#0e2a3a;--navy-2:#14394e;--ink:#16232c;--muted:#5a6b76;--line:#dde4e8;--paper:#fff;
+    --bg:#f2f5f6;--sand:#c8a15a;--accent:#0b6e4f;--radius:16px;
+    --shadow:0 16px 40px rgba(14,42,58,.13),0 3px 10px rgba(14,42,58,.07)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:Inter,"IBM Plex Sans Arabic",system-ui,"Segoe UI",sans-serif}
+  html[dir="rtl"] body{font-family:"IBM Plex Sans Arabic",Inter,system-ui,Tahoma,sans-serif}
+  .wrap{max-width:1140px;margin:auto;padding-inline:20px}
+  header.site{background:var(--navy);color:#d7e3ea}
+  header.site .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff}
+  .mark{width:40px;height:40px;border-radius:11px;background:var(--sand);display:grid;place-items:center;flex:none}
+  .brand b{font-size:18px;display:block;line-height:1.25}
+  .brand span{font-size:12.5px;color:#9fb4c0}
+  .head-actions{display:flex;gap:10px;align-items:center}
+  .lang-btn{font:inherit;font-weight:600;font-size:14px;background:transparent;color:#fff;
+    border:1.5px solid #3d5a6c;border-radius:999px;padding:8px 18px;cursor:pointer}
+  .lang-btn:hover{border-color:var(--sand);color:var(--sand)}
+  header.site a.back{color:#b9cbd6;text-decoration:none;font-size:14px;font-weight:500}
+  .hero{padding:44px 0 54px}
+  .hero .wrap{display:grid;grid-template-columns:1.02fr .98fr;gap:42px;align-items:start}
+  @media(max-width:920px){.hero .wrap{grid-template-columns:1fr}}
+  .eyebrow{font-size:13px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--accent)}
+  html[dir="rtl"] .eyebrow{letter-spacing:0}
+  h1{margin:12px 0 14px;font-size:clamp(30px,4.2vw,46px);line-height:1.22;color:var(--navy);letter-spacing:-.01em}
+  .lead{margin:0 0 26px;font-size:17px;line-height:1.85;color:#3c4c57;max-width:35em}
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:580px}
+  @media(max-width:560px){.facts{grid-template-columns:1fr 1fr}}
+  .fact{border-top:2px solid var(--sand);padding-top:10px}
+  .fact b{display:block;font-size:15.5px;color:var(--navy)}
+  .fact span{font-size:13px;color:var(--muted);line-height:1.65}
+  .arch{margin-top:30px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
+  .arch h3{margin:0 0 12px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  html[dir="rtl"] .arch h3{letter-spacing:0}
+  .arch .row{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+  .arch .box{flex:1;min-width:130px;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:12px 14px}
+  .arch .box b{display:block;font-size:14px;color:var(--navy)}
+  .arch .box span{font-size:12.5px;color:var(--muted);line-height:1.6}
+  .arch .arrow{align-self:center;color:var(--sand);font-weight:700}
+  html[dir="rtl"] .arch .arrow{transform:scaleX(-1)}
+  .chat{background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
+    overflow:hidden;position:sticky;top:18px}
+  @media(max-width:920px){.chat{position:static}}
+  .chat-head{background:var(--navy);color:#fff;padding:16px 20px;display:flex;gap:13px;align-items:center}
+  .avatar{width:44px;height:44px;border-radius:50%;background:var(--sand);color:var(--navy);
+    display:grid;place-items:center;font-weight:700;font-size:18px;flex:none}
+  .chat-head .who{font-weight:700;font-size:16.5px;line-height:1.3}
+  .chat-head .status{font-size:13px;color:#aec3cf;display:flex;align-items:center;gap:7px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.25)}
+  #log{padding:18px;display:flex;flex-direction:column;gap:11px;min-height:240px;max-height:420px;overflow-y:auto}
+  .msg{padding:11px 15px;border-radius:16px;line-height:1.85;font-size:15px;white-space:pre-wrap;max-width:88%;
+    animation:rise .3s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  .msg.me{background:var(--navy);color:#fff;align-self:flex-start;border-end-start-radius:5px}
+  .msg.bot{background:#edf2f4;color:var(--ink);align-self:flex-end;border-end-end-radius:5px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 18px 14px}
+  .chip{font:inherit;font-size:13px;font-weight:500;background:#fff;border:1.5px solid var(--line);
+    color:var(--navy-2);border-radius:999px;padding:8px 14px;cursor:pointer}
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+  .askbar{display:flex;gap:10px;padding:14px 18px 18px;border-top:1px solid var(--line)}
+  .askbar input{flex:1;min-width:0;padding:13px 16px;border:1.5px solid var(--line);border-radius:999px;
+    font:inherit;font-size:15px;background:var(--bg);color:var(--ink)}
+  .askbar input:focus{outline:2px solid var(--sand);border-color:transparent}
+  .send{width:50px;height:50px;flex:none;border:0;border-radius:50%;background:var(--accent);color:#fff;
+    cursor:pointer;display:grid;place-items:center}
+  .send:hover{background:#095c42}
+  section.block{padding:8px 0 48px}
+  h2{margin:0 0 6px;font-size:clamp(23px,3vw,30px);color:var(--navy)}
+  .sec-sub{margin:0 0 24px;color:var(--muted);line-height:1.8}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:24px;
+    display:flex;flex-direction:column;gap:8px}
+  .card .cat{font-size:12.5px;font-weight:600;color:var(--sand);letter-spacing:.06em;text-transform:uppercase}
+  html[dir="rtl"] .card .cat{letter-spacing:0}
+  .card h3{margin:0;font-size:18px;color:var(--navy)}
+  .card p{margin:0;font-size:14px;color:var(--muted);line-height:1.8;flex:1}
+  .fee{font-size:15px;color:var(--ink)} .fee b{font-size:20px;color:var(--navy);unicode-bidi:isolate}
+  .ask-btn{margin-top:8px;padding:11px;border-radius:11px;border:1.5px solid var(--navy);background:transparent;
+    color:var(--navy);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+  .ask-btn:hover{background:var(--navy);color:#fff}
+  footer{border-top:1px solid var(--line);padding:26px 0 44px;color:var(--muted);font-size:13px;line-height:1.85}
+</style>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="brand" href="#">
+    <span class="mark" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M4 19V8l8-4 8 4v11" stroke="#0e2a3a" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 19v-6h6v6" stroke="#0e2a3a" stroke-width="2.2" stroke-linejoin="round"/></svg></span>
+    <span><b>Meridian Pay</b><span data-i18n="brandTag">Business payments · Dubai</span></span>
+  </a>
+  <div class="head-actions">
+    <a class="back" href="index.html" data-i18n="back">← All demos</a>
+    <button class="lang-btn" id="lang" type="button">العربية</button>
+  </div>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <div>
+    <span class="eyebrow" data-i18n="eyebrow">For Gulf businesses</span>
+    <h1 data-i18n="h1">Accounts, payment links and cards — answered in your language</h1>
+    <p class="lead" data-i18n="lead">Ask about fees, onboarding documents or settlement times in English or Arabic.
+      The desk reads the product catalogue before it answers, so the fee you hear is the fee on the page.</p>
+    <div class="facts">
+      <div class="fact"><b data-i18n="f1t">AED, SAR, KWD</b><span data-i18n="f1s">Multi-currency business accounts</span></div>
+      <div class="fact"><b data-i18n="f2t">Arabic-first support</b><span data-i18n="f2s">Full RTL, not a translated afterthought</span></div>
+      <div class="fact"><b data-i18n="f3t">Onboarding guided</b><span data-i18n="f3s">Document checklist before you start</span></div>
+    </div>
+    <div class="arch">
+      <h3 data-i18n="archTitle">How this page is built</h3>
+      <div class="row">
+        <div class="box"><b>Next.js</b><span data-i18n="arch1">Storefront, product desk, EN/AR routing</span></div>
+        <span class="arrow">→</span>
+        <div class="box"><b>WordPress</b><span data-i18n="arch2">Marketing pages and help content the team edits</span></div>
+        <span class="arrow">→</span>
+        <div class="box"><b data-i18n="arch3t">Product API</b><span data-i18n="arch3">Fees, limits and onboarding rules — one source</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat" id="ask">
+    <div class="chat-head">
+      <span class="avatar" aria-hidden="true">M</span>
+      <div>
+        <div class="who" data-i18n="chatWho">Meridian product desk</div>
+        <div class="status"><span class="dot"></span><span data-i18n="chatStatus">Online — answers from the product catalogue</span></div>
+      </div>
+    </div>
+    <div id="log" aria-live="polite"></div>
+    <div class="chips" id="chips"></div>
+    <form class="askbar" id="ask-form">
+      <input id="q" autocomplete="off" data-i18n-ph="placeholder" placeholder="Ask about fees, documents, settlement…">
+      <button class="send" type="submit" aria-label="Send">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.5 3.5 11 13M20.5 3.5 14 20.8l-3-7.8-7.8-3L20.5 3.5Z" stroke="#fff" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      </button>
+    </form>
+  </div>
+</div></section>
+
+<section class="block"><div class="wrap">
+  <h2 data-i18n="productsTitle">Products</h2>
+  <p class="sec-sub" data-i18n="productsSub">Sample catalogue for this demo. The desk answers from exactly these rows.</p>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<footer><div class="wrap" data-i18n="footer">
+  Built by Karim Ahmed Mabrouk — Next.js, WordPress and automation for Gulf and Egypt, remote.
+  Meridian Pay is a sample brand; fees and policies are sample catalogue data, labelled as such.
+  In production the desk reads the live product API and the same answers run on WhatsApp.
+</div></footer>
+
+<script>
+// Sample product catalogue. The cards and the desk answers read the same
+// rows, in both languages, so a fee can never drift between page and chat.
+const PRODUCTS = [
+  { id:'account', cat:{en:'Accounts', ar:'الحسابات'},
+    name:{en:'Business account', ar:'حساب الأعمال'},
+    desc:{en:'Multi-currency account (AED, SAR, KWD) with local IBANs and team permissions.',
+          ar:'حساب متعدد العملات (درهم، ريال، دينار) مع آيبان محلي وصلاحيات للفريق.'},
+    fee:{en:'AED 99 / month', ar:'99 درهم / شهرياً'}, feeNum:99,
+    keys:['account','iban','حساب','آيبان','ايبان'] },
+  { id:'links', cat:{en:'Payments', ar:'المدفوعات'},
+    name:{en:'Payment links', ar:'روابط الدفع'},
+    desc:{en:'Send a link on WhatsApp or email; the customer pays by card or Apple Pay, no website needed.',
+          ar:'ابعت رابط على واتساب أو الإيميل، والعميل يدفع بالكارت أو Apple Pay من غير موقع.'},
+    fee:{en:'2.4% per payment', ar:'2.4% لكل عملية دفع'}, feeNum:null,
+    keys:['link','payment link','رابط','روابط'] },
+  { id:'cards', cat:{en:'Cards', ar:'البطاقات'},
+    name:{en:'Corporate cards', ar:'بطاقات الشركات'},
+    desc:{en:'Physical and virtual cards per employee, with per-card limits and instant freeze.',
+          ar:'بطاقات فعلية وافتراضية لكل موظف، بحدود لكل بطاقة وإيقاف فوري.'},
+    fee:{en:'AED 25 / card / month', ar:'25 درهم / بطاقة / شهرياً'}, feeNum:25,
+    keys:['card','بطاقة','بطاقات','كارت'] },
+  { id:'pos', cat:{en:'Payments', ar:'المدفوعات'},
+    name:{en:'POS terminal', ar:'جهاز نقاط البيع'},
+    desc:{en:'Counter terminal for retail, settled to your Meridian account next business day.',
+          ar:'جهاز للمتاجر، والتسوية في حسابك في يوم العمل التالي.'},
+    fee:{en:'AED 149 / month rental', ar:'149 درهم / شهرياً إيجار'}, feeNum:149,
+    keys:['pos','terminal','جهاز','نقاط البيع'] },
+];
+const POLICY = {
+  settlement:{ en:'Card payments settle to your Meridian account on the next business day. Payment links follow the same cycle; POS sales settle next business day as well.',
+               ar:'مدفوعات البطاقات تُسوّى في حسابك في يوم العمل التالي. روابط الدفع على نفس الدورة، ومبيعات جهاز نقاط البيع كذلك.' },
+  documents:{ en:'To open a business account you need: trade licence, passport and Emirates ID of the authorised signatory, and proof of business address. Free-zone and mainland companies are both accepted.',
+              ar:'لفتح حساب أعمال تحتاج: الرخصة التجارية، جواز السفر والهوية الإماراتية للمفوّض بالتوقيع، وإثبات عنوان الشركة. شركات المناطق الحرة والبر الرئيسي مقبولة.' },
+  currencies:{ en:'Accounts hold AED, SAR and KWD with local IBANs. You can receive in all three and convert inside the account at the daily rate shown before you confirm.',
+               ar:'الحسابات تدعم الدرهم والريال والدينار مع آيبان محلي لكل عملة. تقدر تستقبل بالثلاث عملات وتحوّل داخل الحساب بالسعر اليومي الظاهر قبل التأكيد.' },
+  unknown:{ en:'That is not in the product catalogue I can read. Ask me about the business account, payment links, corporate cards, POS, settlement or onboarding documents.',
+            ar:'ده مش موجود في كتالوج المنتجات اللي أقدر أقرأه. اسألني عن حساب الأعمال، روابط الدفع، بطاقات الشركات، جهاز نقاط البيع، التسوية أو مستندات فتح الحساب.' },
+};
+const STRINGS = {
+  en:{ brandTag:'Business payments · Dubai', back:'← All demos', eyebrow:'For Gulf businesses',
+    h1:'Accounts, payment links and cards — answered in your language',
+    lead:'Ask about fees, onboarding documents or settlement times in English or Arabic. The desk reads the product catalogue before it answers, so the fee you hear is the fee on the page.',
+    f1t:'AED, SAR, KWD', f1s:'Multi-currency business accounts',
+    f2t:'Arabic-first support', f2s:'Full RTL, not a translated afterthought',
+    f3t:'Onboarding guided', f3s:'Document checklist before you start',
+    archTitle:'How this page is built', arch1:'Storefront, product desk, EN/AR routing',
+    arch2:'Marketing pages and help content the team edits', arch3t:'Product API',
+    arch3:'Fees, limits and onboarding rules — one source',
+    chatWho:'Meridian product desk', chatStatus:'Online — answers from the product catalogue',
+    placeholder:'Ask about fees, documents, settlement…',
+    productsTitle:'Products', productsSub:'Sample catalogue for this demo. The desk answers from exactly these rows.',
+    askAbout:'Ask about this', feeLabel:'Fee',
+    footer:'Built by Karim Ahmed Mabrouk — Next.js, WordPress and automation for Gulf and Egypt, remote. Meridian Pay is a sample brand; fees and policies are sample catalogue data, labelled as such. In production the desk reads the live product API and the same answers run on WhatsApp.',
+    greet:'Welcome to Meridian Pay. Ask me about account fees, payment links, cards, settlement or the documents you need to open an account.',
+    chips:['What does the business account cost?','How fast is settlement?','Which documents do I need?','Payment link fees?'] },
+  ar:{ brandTag:'مدفوعات الأعمال · دبي', back:'كل العروض ←', eyebrow:'لشركات الخليج',
+    h1:'حسابات وروابط دفع وبطاقات — والإجابة بلغتك',
+    lead:'اسأل عن الرسوم أو مستندات فتح الحساب أو مواعيد التسوية بالعربي أو الإنجليزي. المكتب بيقرأ كتالوج المنتجات قبل ما يرد، فالرسوم اللي تسمعها هي نفس اللي على الصفحة.',
+    f1t:'درهم، ريال، دينار', f1s:'حسابات أعمال متعددة العملات',
+    f2t:'دعم بالعربي أولاً', f2s:'اتجاه كامل من اليمين لليسار، مش ترجمة لاحقة',
+    f3t:'فتح حساب موجّه', f3s:'قائمة المستندات قبل ما تبدأ',
+    archTitle:'إزاي الصفحة دي مبنية', arch1:'الواجهة ومكتب المنتجات وتوجيه اللغتين',
+    arch2:'صفحات التسويق والمحتوى اللي الفريق بيحرّره', arch3t:'واجهة المنتجات',
+    arch3:'الرسوم والحدود وقواعد فتح الحساب — مصدر واحد',
+    chatWho:'مكتب منتجات ميريديان', chatStatus:'متصل — بيرد من كتالوج المنتجات',
+    placeholder:'اسأل عن الرسوم أو المستندات أو التسوية…',
+    productsTitle:'المنتجات', productsSub:'كتالوج تجريبي لهذا العرض. المكتب بيرد من نفس الصفوف دي بالضبط.',
+    askAbout:'اسأل عن المنتج ده', feeLabel:'الرسوم',
+    footer:'بناء كريم أحمد مبروك — Next.js وWordPress وأتمتة للخليج ومصر، عن بُعد. ميريديان باي علامة تجريبية، والرسوم والسياسات بيانات كتالوج تجريبية موضّحة كده. في الإنتاج المكتب بيقرأ واجهة المنتجات الحية ونفس الإجابات بتشتغل على واتساب.',
+    greet:'أهلاً بيك في ميريديان باي. اسألني عن رسوم الحساب، روابط الدفع، البطاقات، التسوية أو المستندات المطلوبة لفتح حساب.',
+    chips:['حساب الأعمال بكام؟','التسوية بتاخد قد إيه؟','إيه المستندات المطلوبة؟','رسوم روابط الدفع؟'] },
+};
+
+let lang = 'en';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const log = document.getElementById('log');
+
+function addMsg(text, cls) {
+  const div = document.createElement('div');
+  div.className = 'msg ' + cls;
+  div.textContent = text;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+function answer(q) {
+  const m = q.toLowerCase();
+  if (/settle|settlement|تسوية|يوم العمل/.test(m)) return POLICY.settlement[lang];
+  if (/document|licen[cs]e|passport|مستند|رخصة|جواز|هوية/.test(m)) return POLICY.documents[lang];
+  if (/currenc|aed|sar|kwd|عملة|عملات|درهم|ريال|دينار/.test(m) && !/cost|fee|بكام|رسوم/.test(m)) return POLICY.currencies[lang];
+  const hit = PRODUCTS.find(p => p.keys.some(k => m.includes(k)));
+  if (hit) return hit.name[lang] + ' — ' + hit.desc[lang] + '\n' + STRINGS[lang].feeLabel + ': ' + hit.fee[lang] + '.';
+  return POLICY.unknown[lang];
+}
+
+function ask(q) {
+  if (!q) return;
+  addMsg(q, 'me');
+  setTimeout(() => addMsg(answer(q), 'bot'), 450);
+}
+
+function render() {
+  const s = STRINGS[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = s[el.dataset.i18n]; });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = s[el.dataset.i18nPh]; });
+  document.getElementById('lang').textContent = lang === 'en' ? 'العربية' : 'English';
+  document.getElementById('chips').innerHTML = s.chips
+    .map(c => '<button class="chip" type="button">' + esc(c) + '</button>').join('');
+  document.querySelectorAll('.chip').forEach(chip =>
+    chip.addEventListener('click', () => ask(chip.textContent.trim())));
+  document.getElementById('grid').innerHTML = PRODUCTS.map(p =>
+    '<article class="card"><span class="cat">' + esc(p.cat[lang]) + '</span>' +
+    '<h3>' + esc(p.name[lang]) + '</h3><p>' + esc(p.desc[lang]) + '</p>' +
+    '<div class="fee">' + esc(s.feeLabel) + ': <b>' + esc(p.fee[lang]) + '</b></div>' +
+    '<button class="ask-btn" type="button" data-id="' + p.id + '">' + esc(s.askAbout) + '</button></article>'
+  ).join('');
+  document.querySelectorAll('[data-id]').forEach(btn => btn.addEventListener('click', () => {
+    const p = PRODUCTS.find(x => x.id === btn.dataset.id);
+    document.getElementById('ask').scrollIntoView({ behavior:'smooth', block:'center' });
+    ask(lang === 'ar' ? p.name.ar + ' بكام؟' : 'What does the ' + p.name.en.toLowerCase() + ' cost?');
+  }));
+  log.innerHTML = '';
+  addMsg(s.greet, 'bot');
+}
+
+document.getElementById('lang').addEventListener('click', () => {
+  lang = lang === 'en' ? 'ar' : 'en';
+  render();
+});
+document.getElementById('ask-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const input = document.getElementById('q');
+  const q = input.value.trim();
+  if (q) { ask(q); input.value = ''; }
+});
+render();
+</script>
+</body>
+</html>

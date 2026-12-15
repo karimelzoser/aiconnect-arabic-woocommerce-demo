@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karim Mabrouk — working demos</title>
+<meta name="description" content="Three working demos: workflow automation ops, Gulf fintech storefront, and client automation delivery. Built by Karim Ahmed Mabrouk.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#17191c;--steel:#5c6670;--line:#e2e5e8;--paper:#ffffff;--bg:#f4f5f6;--accent:#b63d00;--accent-soft:#fdf0e9}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,"Segoe UI",sans-serif}
+  .wrap{max-width:1060px;margin:auto;padding-inline:20px}
+  header{padding:56px 0 8px}
+  .eyebrow{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  h1{margin:12px 0 14px;font-size:clamp(30px,4.4vw,44px);line-height:1.15;font-weight:700;letter-spacing:-.01em}
+  .lead{margin:0;max-width:42em;font-size:17px;line-height:1.7;color:#3d454d}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px;padding:36px 0 10px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:26px;display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
+  .card:hover{border-color:#c3c9cf;transform:translateY(-2px)}
+  .card .kicker{font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--steel)}
+  .card h2{margin:0;font-size:21px;line-height:1.3}
+  .card p{margin:0;font-size:14.5px;line-height:1.7;color:#454e57;flex:1}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{font-size:12px;font-weight:500;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:#454e57}
+  .open{font-weight:600;font-size:14.5px;color:var(--accent)}
+  .live{margin:26px 0 0;background:var(--ink);color:#e8ebee;border-radius:14px;padding:26px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center}
+  .live h2{margin:0 0 6px;font-size:19px;color:#fff}
+  .live p{margin:0;font-size:14.5px;line-height:1.7;color:#b9c1c9;max-width:44em}
+  .live a{background:#fff;color:var(--ink);font-weight:600;text-decoration:none;padding:11px 20px;border-radius:999px;font-size:14.5px;white-space:nowrap}
+  footer{padding:34px 0 48px;color:var(--steel);font-size:13.5px;line-height:1.8}
+  footer b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Working demos — not slides</div>
+    <h1>Automation you can click, ask, and break</h1>
+    <p class="lead">Three small, live-testable builds from the same toolkit I use in production:
+      n8n workflows, CRM routing, WhatsApp and store integrations, Next.js and WordPress.
+      Each one answers from its own data — try to catch it inventing a price or a policy.</p>
+  </header>
+
+  <div class="grid">
+    <a class="card" href="ops.html">
+      <span class="kicker">Workflow automation · Operations</span>
+      <h2>Ops Desk — intake, triage, routing</h2>
+      <p>Submit a request the way a customer or a teammate would. A rules engine validates it,
+        enriches it, assigns an owner, sets the response target, and logs every step on a live board.</p>
+      <span class="tags"><span class="tag">n8n-style flow</span><span class="tag">CRM routing</span><span class="tag">SLA rules</span><span class="tag">Audit log</span></span>
+      <span class="open">Open the ops console →</span>
+    </a>
+
+    <a class="card" href="fintech.html">
+      <span class="kicker">Fintech · Gulf · Next.js + WordPress</span>
+      <h2>Meridian Pay — bilingual product desk</h2>
+      <p>A Dubai-facing fintech page in English and Arabic (full RTL flip), with an assistant that
+        answers account, fee and onboarding questions from the product catalogue — in AED, no guessing.</p>
+      <span class="tags"><span class="tag">EN / عربي RTL</span><span class="tag">Next.js front end</span><span class="tag">WordPress content</span><span class="tag">Gulf onboarding</span></span>
+      <span class="open">Open the fintech demo →</span>
+    </a>
+
+    <a class="card" href="delivery.html">
+      <span class="kicker">Client delivery · Store automation</span>
+      <h2>Client handover — Arabic store assistant</h2>
+      <p>What a client actually receives: an Arabic storefront assistant answering price, stock,
+        delivery and order questions from store data, plus the delivery checklist behind it.</p>
+      <span class="tags"><span class="tag">Arabic RTL</span><span class="tag">WooCommerce data</span><span class="tag">WhatsApp-ready</span><span class="tag">Handover pack</span></span>
+      <span class="open">Open the delivery demo →</span>
+    </a>
+  </div>
+
+  <div class="live">
+    <div>
+      <h2>Already live: Arabic WooCommerce store assistant</h2>
+      <p>The production-shaped version of the third demo — a real agent workflow behind it,
+        reading prices and stock through store tools on every question.</p>
+    </div>
+    <a href="https://karimelzoser.github.io/aiconnect-arabic-woocommerce-demo/">Try the live store</a>
+  </div>
+
+  <footer>
+    <b>Karim Ahmed Mabrouk</b> — automation &amp; systems engineer (n8n, CRM, WhatsApp, WooCommerce, Next.js), Cairo, working remote.<br>
+    Sample catalogues and policies are labelled as such inside each demo; answers come from that data, never invented.
+  </footer>
+</div>
+</body>
+</html>
