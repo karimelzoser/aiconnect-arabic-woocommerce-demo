@@ -6,7 +6,9 @@
         "httpMethod": "POST",
         "path": "tensorpass-demo-REPLACE-ME",
         "responseMode": "lastNode",
-        "options": {}
+        "options": {
+          "allowedOrigins": "https://karimelzoser.github.io,http://localhost:7108,http://127.0.0.1:7108"
+        }
       },
       "id": "2034c657-960e-45ec-bb8a-39d42feb5a91",
       "name": "Webhook",
@@ -23,7 +25,7 @@
         "promptType": "define",
         "text": "={{ $json.body.q }}",
         "options": {
-          "systemMessage": "You are the assistant of an Egyptian Arabic WooCommerce store (demo). Always answer in friendly Egyptian Arabic, short and helpful. You MUST call the store tools before quoting any price, stock, delivery fee or order status. Prices/availability only from tool results, never invent. If a tool returns nothing, say so plainly. Mention cash on delivery when relevant."
+          "systemMessage": "You are the assistant of an Egyptian Arabic WooCommerce store (demo). Always answer in friendly Egyptian Arabic, short and helpful, plain text only: no markdown, no emojis. You MUST call the store tools before quoting any price, stock, delivery fee or order status. Prices and availability only from tool results, never invent. If a tool returns nothing, say so plainly. Mention cash on delivery when relevant. If asked something unrelated to the store, steer back politely in one line."
         }
       },
       "id": "fc288530-1cee-49db-af5c-c11cf50aef01",
@@ -43,7 +45,9 @@
           "mode": "list",
           "cachedResultName": "gpt-5.6-terra"
         },
-        "options": {},
+        "options": {
+          "maxTokens": 400
+        },
         "responsesApiEnabled": true
       },
       "id": "572af45e-078b-4bf2-b435-2432a21fc0fb",
@@ -119,6 +123,19 @@
         1120,
         560
       ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Public demo endpoint: only the live page may call it, with short\n// questions and a modest rate, so the model budget cannot be drained.\nconst item = $input.first().json;\nconst headers = item.headers || {};\nconst origin = String(headers.origin || headers.referer || '');\nconst allowed = origin.startsWith('https://karimelzoser.github.io') || origin.startsWith('http://localhost');\nif (!allowed) throw new Error('origin not allowed');\nconst q = String((item.body && item.body.q) || '').trim();\nif (q.length < 2 || q.length > 300) throw new Error('question length');\nconst sd = $getWorkflowStaticData('global');\nconst now = Date.now();\nsd.hits = (sd.hits || []).filter(h => now - h.t < 3600000);\nconst ip = String(headers['x-forwarded-for'] || 'unknown').split(',')[0].trim();\nif (sd.hits.filter(h => h.ip === ip).length >= 30) throw new Error('rate limit');\nif (sd.hits.length >= 400) throw new Error('daily limit');\nsd.hits.push({ ip, t: now });\nreturn [{ json: { body: { q } } }];\n"
+      },
+      "id": "1dd2b5ad-9f88-4c24-9fb2-48792ad9a3cf",
+      "name": "Request Guard",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        130,
+        300
+      ]
     }
   ],
   "connections": {
@@ -126,7 +143,7 @@
       "main": [
         [
           {
-            "node": "Store Agent",
+            "node": "Request Guard",
             "type": "main",
             "index": 0
           }
@@ -183,6 +200,17 @@
           {
             "node": "Store Agent",
             "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Guard": {
+      "main": [
+        [
+          {
+            "node": "Store Agent",
+            "type": "main",
             "index": 0
           }
         ]
