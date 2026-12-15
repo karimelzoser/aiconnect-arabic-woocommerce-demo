@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>متجر نورا — ديمو AI Connect بالعربي</title>
+<script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js" defer></script>
+<style>
+:root{--ink:#17191C;--muted:#5b6570;--line:#e3e7eb;--accent:#B63D00;--bg:#fafbfc}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:28px 20px 8px;max-width:1080px;margin:auto}h1{margin:0;font-size:34px}p.sub{color:var(--muted);line-height:1.7}
+main{max-width:1080px;margin:auto;padding:16px 20px 60px;display:grid;grid-template-columns:1.4fr 1fr;gap:24px}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{margin:0 0 6px;font-size:16px}.price{font-weight:700}.old{color:var(--muted);text-decoration:line-through;font-weight:400}
+.stock{font-size:13px}.out{color:#b00020}.in{color:#137333}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.panel h2{margin:0 0 4px;font-size:18px}.note{color:var(--muted);font-size:13px;line-height:1.7}
+#log{display:grid;gap:10px;margin:12px 0;min-height:120px}
+.msg{padding:10px 12px;border-radius:12px;line-height:1.8;white-space:pre-wrap}
+.me{background:#17191C;color:#fff;justify-self:start}.bot{background:#f1f4f6;justify-self:end}
+.tool{font-size:12px;color:var(--muted);direction:ltr;text-align:left}
+form{display:flex;gap:8px}input{flex:1;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit}
+button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:12px 18px;font:inherit;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chip{background:#fff;border:1px solid var(--line);color:var(--ink);padding:8px 12px;border-radius:999px;font-size:13px}
+aiconnect-chat{--aic-inline-height:520px;display:block;margin-top:16px}
+</style>
+</head>
+<body>
+<header><h1>متجر نورا للعناية الطبيعية</h1>
+<p class="sub">ديمو: شات AI Connect بالعربي (RTL) مربوط بأدوات المتجر عبر MCP — بحث منتجات، مخزون، توصيل ودفع عند الاستلام، وحالة الطلب. الأسعار من بيانات المتجر فقط.</p></header>
+<main>
+<section><div class="grid" id="products"></div></section>
+<section>
+<div class="panel">
+<h2>اسأل المتجر</h2>
+<p class="note">الشات بيجاوب بموديل حقيقي مربوط بأدوات المتجر (بحث، مخزون، توصيل/كاش، حالة طلب) — الأسعار من بيانات المتجر فقط. ولو AI Wallet متثبتة، عنصر AI Connect تحت بيستخدم نفس أدوات MCP.</p>
+<div id="log"></div>
+<form id="f"><input id="q" placeholder="مثال: عندكم زيت أرغان؟ بكام؟" autocomplete="off"><button>اسأل</button></form>
+<div class="chips">
+<button class="chip">عندكم زيت أرغان؟ بكام؟</button>
+<button class="chip">فيه دفع عند الاستلام؟ الشحن كام للقاهرة؟</button>
+<button class="chip">حالة الطلب 1042؟</button>
+<button class="chip">سيروم فيتامين سي متوفر؟</button>
+</div>
+</div>
+<aiconnect-chat variant="inline" mcp="/api/mcp" heading="مساعد متجر نورا" credit
+ system="You are the assistant of an Egyptian Arabic WooCommerce store. Always answer in Arabic (Egyptian dialect, friendly and short). Before quoting any price, stock, delivery fee or order status, call the store MCP tools (search_products, check_stock, delivery_cod_info, order_status). Never invent prices or availability; if a tool returns nothing, say so plainly."
+ suggestions='["عندكم زيت أرغان؟ بكام؟","فيه دفع عند الاستلام؟","حالة الطلب 1042؟"]'
+ tool-labels='{"search_products":"بدوّر في المنتجات","check_stock":"بشوف المخزون","delivery_cod_info":"بشوف التوصيل والدفع","order_status":"بشوف حالة الطلب"}'></aiconnect-chat>
+</section>
+</main>
+<script>
+fetch('/api/products').then(r=>r.json()).then(ps=>{
+ document.getElementById('products').innerHTML=ps.map(p=>`<article class="card"><h3>${p.name}</h3><p class="price">${p.price} جنيه ${p.regular_price>p.price?`<span class="old">${p.regular_price}</span>`:''}</p><p class="stock ${p.stock_status==='instock'?'in':'out'}">${p.stock_status==='instock'?`متوفر (${p.stock_quantity} قطعة)`:'غير متوفر حالياً'}</p><p class="note">${p.short_description}</p></article>`).join('');
+});
+const log=document.getElementById('log');
+async function ask(q){
+ log.insertAdjacentHTML('beforeend',`<div class="msg me">${q}</div>`);
+ const r=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({q})});
+ const d=await r.json();
+ log.insertAdjacentHTML('beforeend',`<div class="msg bot">${d.answer}</div><div class="tool">MCP tool: ${d.tool}</div>`);
+ log.lastElementChild.scrollIntoView({behavior:'smooth'});
+}
+document.getElementById('f').onsubmit=e=>{e.preventDefault();const q=document.getElementById('q').value.trim();if(q){ask(q);document.getElementById('q').value='';}};
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>ask(c.textContent));
+</script>
+</body></html>

@@ -1,0 +1,196 @@
+{
+  "name": "TensorPass Demo - Arabic Store Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tensorpass-demo-REPLACE-ME",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "2034c657-960e-45ec-bb8a-39d42feb5a91",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "REPLACE-ME"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.q }}",
+        "options": {
+          "systemMessage": "You are the assistant of an Egyptian Arabic WooCommerce store (demo). Always answer in friendly Egyptian Arabic, short and helpful. You MUST call the store tools before quoting any price, stock, delivery fee or order status. Prices/availability only from tool results, never invent. If a tool returns nothing, say so plainly. Mention cash on delivery when relevant."
+        }
+      },
+      "id": "fc288530-1cee-49db-af5c-c11cf50aef01",
+      "name": "Store Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        260,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5.6-terra",
+          "mode": "list",
+          "cachedResultName": "gpt-5.6-terra"
+        },
+        "options": {},
+        "responsesApiEnabled": true
+      },
+      "id": "572af45e-078b-4bf2-b435-2432a21fc0fb",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        260,
+        520
+      ],
+      "credentials": {
+        "openAiApi": {
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Search store catalogue by Arabic keyword. Returns price EGP, stock. Use before quoting any price.",
+        "language": "javaScript",
+        "jsCode": "const PRODUCTS=[{id:101,name:'زيت أرغان طبيعي 100 مل',price:349,regular:420,in_stock:true,qty:24},{id:102,name:'كريم مرطب بالهيالورونيك 50 مل',price:279,regular:279,in_stock:true,qty:8},{id:103,name:'سيروم فيتامين سي 30 مل',price:399,regular:450,in_stock:false,qty:0},{id:104,name:'شامبو خالي من السلفات 400 مل',price:189,regular:220,in_stock:true,qty:41},{id:105,name:'ماسك طين مغربي 200 جم',price:159,regular:159,in_stock:true,qty:3}];const q=String(query||'');const r=PRODUCTS.filter(p=>!q||q.split(/\\s+/).some(w=>w.length>2&&p.name.includes(w)));return JSON.stringify({source:'demo-catalogue',products:r.length?r:PRODUCTS});"
+      },
+      "id": "31fcd6da-e94e-4e44-a25b-1938055528f0",
+      "name": "search_products",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        520,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Check stock/price for one product by Arabic name.",
+        "language": "javaScript",
+        "jsCode": "const PRODUCTS=[{id:101,name:'زيت أرغان طبيعي 100 مل',price:349,regular:420,in_stock:true,qty:24},{id:102,name:'كريم مرطب بالهيالورونيك 50 مل',price:279,regular:279,in_stock:true,qty:8},{id:103,name:'سيروم فيتامين سي 30 مل',price:399,regular:450,in_stock:false,qty:0},{id:104,name:'شامبو خالي من السلفات 400 مل',price:189,regular:220,in_stock:true,qty:41},{id:105,name:'ماسك طين مغربي 200 جم',price:159,regular:159,in_stock:true,qty:3}];const q=String(query||'');const p=PRODUCTS.find(p=>q.split(/\\s+/).some(w=>w.length>2&&p.name.includes(w)))||null;return JSON.stringify({source:'demo-catalogue',product:p});"
+      },
+      "id": "1875f611-4cc7-4c69-8511-4bb8cbb87cae",
+      "name": "check_stock",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        720,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Delivery zones, fees, times, free shipping threshold, cash on delivery.",
+        "language": "javaScript",
+        "jsCode": "return JSON.stringify({currency:'EGP',cod_available:true,zones:[{name:'القاهرة والجيزة',fee:60,days:'1-2 يوم عمل'},{name:'الإسكندرية والدلتا',fee:75,days:'2-3 أيام عمل'},{name:'الصعيد والمدن الجديدة',fee:95,days:'3-5 أيام عمل'}],free_shipping_over:1000,cod_note:'الدفع عند الاستلام متاح في كل المحافظات، كاش أو بالكارت عند الباب.'});"
+      },
+      "id": "feb0b11b-77fa-4c77-a382-629d8f6a33dc",
+      "name": "delivery_cod_info",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        920,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Look up order by number: status,total,payment,items.",
+        "language": "javaScript",
+        "jsCode": "const id=String(query||'').replace(/[^0-9]/g,'');const O={'1042':{id:1042,status_ar:'قيد التجهيز',total:628,currency:'EGP',payment:'الدفع عند الاستلام',items:[{name:'زيت أرغان طبيعي 100 مل',quantity:1},{name:'كريم مرطب بالهيالورونيك 50 مل',quantity:1}]},'1043':{id:1043,status_ar:'تم التسليم',total:189,currency:'EGP',payment:'الدفع عند الاستلام',items:[{name:'شامبو خالي من السلفات 400 مل',quantity:1}]}};return JSON.stringify({source:'demo-catalogue',order:O[id]||null,error:O[id]?undefined:'رقم الطلب غير موجود'});"
+      },
+      "id": "52bc7059-5fa0-4a69-96f6-f12972c45cf2",
+      "name": "order_status",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        1120,
+        560
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Store Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Store Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "search_products": {
+      "ai_tool": [
+        [
+          {
+            "node": "Store Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check_stock": {
+      "ai_tool": [
+        [
+          {
+            "node": "Store Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "delivery_cod_info": {
+      "ai_tool": [
+        [
+          {
+            "node": "Store Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "order_status": {
+      "ai_tool": [
+        [
+          {
+            "node": "Store Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

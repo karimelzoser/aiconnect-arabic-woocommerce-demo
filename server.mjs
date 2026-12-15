@@ -1,0 +1,68 @@
+// Arabic RTL WooCommerce-shaped store + AI Connect chat + MCP store tools at /api/mcp.
+// Fallback /api/ask runs the same tools deterministically (used when AI Wallet is not installed),
+// composing Arabic answers only from tool results - prices are never invented.
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { Server } from '@modelcontextprotocol/sdk/server/index.js';
+import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
+import { TOOLS, HANDLERS, DEMO_PRODUCTS } from './store.mjs';
+const PORT = process.env.PORT || 7108;
+function mcpServer() {
+  const s = new Server({ name: 'arabic-woo-store', version: '0.1.0' }, { capabilities: { tools: {} } });
+  s.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: TOOLS }));
+  s.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
+    const fn = HANDLERS[params.name];
+    if (!fn) return { isError: true, content: [{ type: 'text', text: `Unknown tool ${params.name}` }] };
+    const out = await fn(params.arguments ?? {});
+    return { content: [{ type: 'text', text: JSON.stringify(out) }] };
+  });
+  return s;
+}
+// Deterministic Arabic fallback: intent -> tool -> answer built only from tool output.
+async function ask(q) {
+  const text = String(q || '');
+  const orderMatch = text.match(/\d{3,}/);
+  if (/طلب|اوردر|order/i.test(text) && orderMatch) {
+    const r = await HANDLERS.order_status({ order_id: orderMatch[0] });
+    if (r.error) return { tool: 'order_status', answer: r.error, data: r };
+    const o = r.order;
+    return { tool: 'order_status', data: r, answer: `طلبك رقم ${o.id} حالته: ${o.status_ar || o.status}. الإجمالي ${o.total} جنيه، والدفع: ${o.payment_method_title || o.payment}. المنتجات: ${o.line_items ? o.line_items.map(i => `${i.name} - عدد ${i.quantity}`).join('، ') : o.items.map(i => `${i.name} - عدد ${i.quantity}`).join('، ')}.` };
+  }
+  if (/توصيل|شحن|استلام|كاش|delivery|cod/i.test(text)) {
+    const d = await HANDLERS.delivery_cod_info();
+    return { tool: 'delivery_cod_info', data: d, answer: `${d.cod_note} الشحن: ${d.zones.map(z => `${z.name} ${z.fee} جنيه - ${z.days}`).join('، ')}. الشحن مجاني للطلبات فوق ${d.free_shipping_over} جنيه.` };
+  }
+  const r = await HANDLERS.search_products({ query: text.replace(/عندكم|فيه|سعر|بكام|متوفر|؟|\?/g, '').trim(), limit: 5 });
+  if (!r.products.length) return { tool: 'search_products', data: r, answer: 'مش لاقي المنتج ده في المتجر. جرّب اسم منتج زي «زيت أرغان» أو «شامبو».' };
+  return { tool: 'search_products', data: r, answer: r.products.map(p => `${p.name}: ${p.price_egp} جنيه${p.regular_price_egp > p.price_egp ? ` بدل ${p.regular_price_egp}` : ''} - ${p.in_stock ? `متوفر${p.stock_quantity != null ? ` - ${p.stock_quantity} قطعة` : ''}` : 'غير متوفر حالياً'}.`).join('\n') };
+}
+createServer(async (req, res) => {
+  const { pathname } = new URL(req.url || '/', 'http://localhost');
+  try {
+    if (pathname === '/api/mcp') {
+      const server = mcpServer(); const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
+      res.on('close', () => { void transport.close(); void server.close(); });
+      await server.connect(transport); await transport.handleRequest(req, res); return;
+    }
+    if (pathname === '/api/products') { res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }).end(JSON.stringify(DEMO_PRODUCTS)); return; }
+    if (pathname === '/api/ask') {
+      let body = ''; for await (const c of req) body += c;
+      const q = JSON.parse(body || '{}').q;
+      let out;
+      if (process.env.N8N_WEBHOOK_URL) {
+        // Real model via n8n: the OpenAI credential lives in n8n, never in this repo/server.
+        // The n8n agent calls the same store tools; prices come from tool results only.
+        try {
+          const r = await fetch(process.env.N8N_WEBHOOK_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q }) });
+          const j = await r.json();
+          if (!j.output) throw new Error('empty model output');
+          out = { tool: 'n8n-agent (real model + store tools)', answer: j.output.replace(/\*\*/g,''), model: true };
+        } catch (e) { out = { ...(await ask(q)), model: false, note: 'model route unavailable, deterministic fallback' }; }
+      } else out = await ask(q);
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }).end(JSON.stringify(out)); return;
+    }
+    const page = await readFile(new URL('./index.html', import.meta.url));
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(page);
+  } catch (e) { console.error(e); res.writeHead(500).end(String(e)); }
+}).listen(PORT, () => console.log(`Arabic store demo on http://localhost:${PORT}`));
