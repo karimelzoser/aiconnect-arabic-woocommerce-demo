@@ -1,1 +1,13 @@
-{"name":"arabic-woo-aiconnect-demo","version":"0.1.0","type":"module","private":true,"scripts":{"start":"node server.mjs","test":"node test.mjs"},"dependencies":{"@modelcontextprotocol/sdk":"^1.0.0"},"devDependencies":{"playwright-core":"^1.66.0"}}
+{
+  "name": "arabic-woo-aiconnect-demo",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0"
+  }
+}

@@ -1,6 +1,5 @@
-// Arabic RTL WooCommerce-shaped store + AI Connect chat + MCP store tools at /api/mcp.
-// Fallback /api/ask runs the same tools deterministically (used when AI Wallet is not installed),
-// composing Arabic answers only from tool results - prices are never invented.
+// Storefront + MCP store tools at /api/mcp, plus /api/ask for the chat panel.
+// Answers are built from tool results, so prices and stock match the catalogue.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
@@ -19,7 +18,7 @@ function mcpServer() {
   });
   return s;
 }
-// Deterministic Arabic fallback: intent -> tool -> answer built only from tool output.
+// Keyword routing for /api/ask when no model route is configured.
 async function ask(q) {
   const text = String(q || '');
   const orderMatch = text.match(/\d{3,}/);
@@ -51,14 +50,14 @@ createServer(async (req, res) => {
       const q = JSON.parse(body || '{}').q;
       let out;
       if (process.env.N8N_WEBHOOK_URL) {
-        // Real model via n8n: the OpenAI credential lives in n8n, never in this repo/server.
-        // The n8n agent calls the same store tools; prices come from tool results only.
+        // Model route: n8n holds the OpenAI credential and calls the store
+        // tools there. This server only sends the question.
         try {
           const r = await fetch(process.env.N8N_WEBHOOK_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q }) });
           const j = await r.json();
           if (!j.output) throw new Error('empty model output');
-          out = { tool: 'n8n-agent (real model + store tools)', answer: j.output.replace(/\*\*/g,''), model: true };
-        } catch (e) { out = { ...(await ask(q)), model: false, note: 'model route unavailable, deterministic fallback' }; }
+          out = { tool: 'store_agent', answer: j.output.replace(/\*\*/g,''), model: true };
+        } catch (e) { out = { ...(await ask(q)), model: false, note: 'model route unavailable' }; }
       } else out = await ask(q);
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }).end(JSON.stringify(out)); return;
     }

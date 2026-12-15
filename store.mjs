@@ -1,6 +1,6 @@
-// Store data + MCP tool definitions.
-// Demo catalogue is WooCommerce-shaped. Set WOO_URL (+ WOO_KEY/WOO_SECRET) to read a live
-// WooCommerce store through its REST API instead; prices/stock then come from that store.
+// Catalogue, orders and delivery policy, plus the four store tools.
+// The sample data follows the WooCommerce REST shape. Set WOO_URL (and
+// WOO_KEY / WOO_SECRET) to read a live store instead.
 export const DEMO_PRODUCTS = [
   { id: 101, name: 'زيت أرغان طبيعي 100 مل', slug: 'argan-oil-100', price: '349', regular_price: '420', stock_status: 'instock', stock_quantity: 24, categories: ['العناية بالشعر'], short_description: 'زيت أرغان مغربي للشعر الجاف والتالف.' },
   { id: 102, name: 'كريم مرطب بالهيالورونيك 50 مل', slug: 'ha-cream-50', price: '279', regular_price: '279', stock_status: 'instock', stock_quantity: 8, categories: ['العناية بالبشرة'], short_description: 'ترطيب يومي للبشرة الجافة والحساسة.' },
