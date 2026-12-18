@@ -3,265 +3,173 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>متجر نورا — عناية طبيعية، واسأل المتجر بالعربي</title>
-<meta name="description" content="متجر نورا للعناية الطبيعية. اسأل عن منتج أو المخزون أو التوصيل والدفع عند الاستلام، والإجابة من بيانات المتجر نفسها.">
+<title>متجر نورا للعناية الطبيعية</title>
+<meta name="description" content="منتجات عناية طبيعية من مصر. الدفع عند الاستلام، والشحن لكل المحافظات.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js" defer></script>
 <style>
-  :root {
-    --green:#14342a; --green-2:#1d4a3a; --ink:#1c2420; --muted:#5d6a62;
-    --sand:#f7f2e9; --paper:#fffdf9; --line:#e6ddcd; --accent:#b63d00;
-    --gold:#c8a15a; --ok:#177245; --out:#b3261e; --radius:18px;
-    --shadow:0 18px 44px rgba(20,52,42,.13), 0 3px 10px rgba(20,52,42,.08);
+  :root{
+    --ink:#191919; --muted:#5c5c58; --line:#e3e1da; --bg:var(--paper)fff;
+    --soft:#f6f5f1; --paper:#fdfdfb; --chip-line:var(--chip-line); --chip-bg:var(--chip-bg); --field-line:var(--field-line); --green:#1e5631; --red:#a4261b; --amber:#8a5a00;
+    --font:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;
   }
-  * { box-sizing:border-box; }
-  html { scroll-behavior:smooth; }
-  body { margin:0; background:var(--sand); color:var(--ink);
-    font-family:"IBM Plex Sans Arabic", system-ui, "Segoe UI", Tahoma, sans-serif; }
-  a { color:inherit; }
-  .wrap { max-width:1160px; margin:auto; padding-inline:20px; }
+  *{box-sizing:border-box}
+  html{overflow-x:clip}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.7;overflow-x:clip}
+  a{color:inherit}
+  button{font-family:inherit}
+  :focus-visible{outline:2px solid var(--green);outline-offset:2px}
+  .wrap{max-width:1120px;margin-inline:auto;padding-inline:20px}
 
-  .topbar { background:var(--green); color:#f3ead9; font-size:13.5px; }
-  .topbar .wrap { display:flex; gap:10px 26px; flex-wrap:wrap; justify-content:center; padding-block:9px; }
-  .topbar b { color:#fff; font-weight:600; }
+  .announce{background:var(--ink);color:var(--paper);font-size:13.5px;text-align:center;padding:7px 16px}
+  .announce b{font-weight:600}
 
-  header.site { padding-block:20px 6px; }
-  header.site .wrap { display:flex; align-items:center; justify-content:space-between; gap:16px; }
-  .brand { display:flex; align-items:center; gap:12px; text-decoration:none; }
-  .brand .mark { width:46px; height:46px; border-radius:50%; background:var(--green);
-    display:grid; place-items:center; flex:none; }
-  .brand .name { font-size:23px; font-weight:700; line-height:1.15; }
-  .brand .tag { font-size:13px; color:var(--muted); }
-  nav.site { display:flex; gap:22px; font-size:15px; font-weight:500; }
-  nav.site a { text-decoration:none; color:var(--green); }
-  nav.site a:hover { color:var(--accent); }
-  @media (max-width:640px) { nav.site { display:none; } }
+  header.site{border-bottom:1px solid var(--line)}
+  header.site .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-block:16px}
+  .brand{text-decoration:none;line-height:1.25}
+  .brand .name{display:block;font-size:26px;font-weight:700}
+  .brand .tag{display:block;font-size:13px;color:var(--muted)}
+  nav.site{display:flex;gap:24px;font-size:15px}
+  nav.site a{text-decoration:none}
+  nav.site a:hover{text-decoration:underline;text-underline-offset:4px}
+  @media(max-width:640px){nav.site{display:none}.brand .name{font-size:22px}}
 
-  .hero { padding-block:34px 54px; }
-  .hero .wrap { display:grid; grid-template-columns:1.05fr .95fr; gap:44px; align-items:start; }
-  @media (max-width:920px) { .hero .wrap { grid-template-columns:1fr; gap:30px; } }
-  .eyebrow { display:inline-flex; align-items:center; gap:8px; color:var(--accent);
-    font-weight:600; font-size:14px; margin-bottom:14px; }
-  .eyebrow::before { content:""; width:26px; height:2px; background:var(--gold); border-radius:2px; }
-  h1 { margin:0 0 16px; font-size:clamp(32px,4.6vw,50px); line-height:1.28; font-weight:700; color:var(--green); }
-  h1 .hl { color:var(--accent); }
-  .lead { margin:0 0 26px; font-size:18px; line-height:1.9; color:#3c4741; max-width:34em; }
-  .cta { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:34px; }
-  .btn { display:inline-flex; align-items:center; gap:9px; padding:13px 24px; border-radius:999px;
-    font:inherit; font-weight:600; font-size:16px; text-decoration:none; cursor:pointer; border:1.5px solid transparent; }
-  .btn.primary { background:var(--accent); color:#fff; }
-  .btn.primary:hover { background:#9c3400; }
-  .btn.ghost { background:transparent; border-color:#cdbfa4; color:var(--green); }
-  .btn.ghost:hover { border-color:var(--green); }
-  .facts { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; max-width:560px; }
-  .fact { border-top:2px solid var(--gold); padding-top:10px; }
-  .fact b { display:block; font-size:16.5px; color:var(--green); }
-  .fact span { font-size:13.5px; color:var(--muted); line-height:1.6; }
-  @media (max-width:560px) { .facts { grid-template-columns:1fr 1fr; } }
+  .intro{padding-block:26px 8px}
+  .intro h1{margin:0 0 8px;font-size:clamp(24px,3.4vw,34px);line-height:1.45;font-weight:700;max-width:22em}
+  .intro p{margin:0;color:var(--muted);max-width:44em}
 
-  /* Chat */
-  .chat { background:var(--paper); border:1px solid var(--line); border-radius:24px;
-    box-shadow:var(--shadow); overflow:hidden; position:sticky; top:18px; }
-  @media (max-width:920px) { .chat { position:static; } }
-  .chat-head { background:var(--green); color:#fff; padding:16px 20px; display:flex; align-items:center; gap:13px; }
-  .chat-head .avatar { width:44px; height:44px; border-radius:50%; background:#f3ead9;
-    display:grid; place-items:center; flex:none; font-weight:700; color:var(--green); font-size:19px; }
-  .chat-head .who { font-weight:700; font-size:17px; line-height:1.3; }
-  .chat-head .status { font-size:13px; color:#cfe0d6; display:flex; align-items:center; gap:7px; }
-  .dot { width:8px; height:8px; border-radius:50%; background:#4ade80; flex:none;
-    box-shadow:0 0 0 3px rgba(74,222,128,.25); }
-  #log { padding:18px; display:flex; flex-direction:column; gap:11px;
-    min-height:252px; max-height:430px; overflow-y:auto; background:
-    radial-gradient(560px 240px at 85% -60px, rgba(200,161,90,.16), transparent 70%), var(--paper); }
-  .msg { padding:11px 15px; border-radius:16px; line-height:1.85; font-size:15.5px;
-    white-space:pre-wrap; max-width:88%; animation:rise .35s ease both; }
-  @keyframes rise { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
-  .msg.me { background:var(--green); color:#fff; align-self:flex-start; border-end-start-radius:5px; }
-  .msg.bot { background:#f3ecdd; color:var(--ink); align-self:flex-end; border-end-end-radius:5px; }
-  .msg.note { background:transparent; color:var(--muted); font-size:13px; padding:2px 6px; align-self:flex-end; }
-  .thinking { display:flex; align-items:center; gap:11px; }
-  .thinking .label { color:var(--green); font-weight:600; }
-  .dots { display:inline-flex; gap:4px; }
-  .dots i { width:7px; height:7px; border-radius:50%; background:var(--accent); animation:blink 1.1s infinite; }
-  .dots i:nth-child(2) { animation-delay:.18s; } .dots i:nth-child(3) { animation-delay:.36s; }
-  @keyframes blink { 0%,80%,100% { opacity:.25; transform:translateY(0); } 40% { opacity:1; transform:translateY(-3px); } }
-  .toolrow { display:flex; flex-wrap:wrap; gap:7px; margin-top:9px; }
-  .toolchip { font-size:12.5px; font-weight:600; color:var(--green-2); background:#e7efe9;
-    border:1px solid #cfded3; padding:4px 11px; border-radius:999px; animation:rise .3s ease both; }
-  .chips { display:flex; flex-wrap:wrap; gap:8px; padding:4px 18px 14px; }
-  .chip { background:#fff; border:1.5px solid var(--line); color:var(--green); padding:8px 14px;
-    border-radius:999px; font:inherit; font-size:13.5px; font-weight:500; cursor:pointer; }
-  .chip:hover { border-color:var(--accent); color:var(--accent); }
-  .chip:disabled { opacity:.5; cursor:default; }
-  .askbar { display:flex; gap:10px; padding:14px 18px 18px; border-top:1px solid var(--line); background:#fff; }
-  .askbar input { flex:1; min-width:0; padding:13px 16px; border:1.5px solid var(--line);
-    border-radius:999px; font:inherit; font-size:15.5px; background:var(--paper); color:var(--ink); }
-  .askbar input:focus { outline:2px solid var(--gold); outline-offset:1px; border-color:transparent; }
-  .send { width:50px; height:50px; flex:none; border:0; border-radius:50%; background:var(--accent);
-    color:#fff; cursor:pointer; display:grid; place-items:center; }
-  .send:hover { background:#9c3400; } .send:disabled { opacity:.55; cursor:default; }
-  aiconnect-chat { --aic-inline-height:520px; display:block; margin-top:18px; }
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:40px;align-items:start;padding-block:22px 54px}
+  @media(max-width:920px){.layout{grid-template-columns:minmax(0,1fr);gap:34px}}
 
-  section.block { padding-block:44px; }
-  .sec-head { display:flex; align-items:end; justify-content:space-between; gap:18px; margin-bottom:24px; flex-wrap:wrap; }
-  h2 { margin:0; font-size:clamp(24px,3vw,32px); color:var(--green); font-weight:700; }
-  .sec-head p { margin:6px 0 0; color:var(--muted); line-height:1.8; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(208px,1fr)); gap:18px; }
-  .card { background:var(--paper); border:1px solid var(--line); border-radius:var(--radius);
-    overflow:hidden; display:flex; flex-direction:column; transition:transform .18s ease, box-shadow .18s ease; }
-  .card:hover { transform:translateY(-3px); box-shadow:var(--shadow); }
-  .visual { height:148px; display:grid; place-items:center; position:relative; }
-  .visual svg { filter:drop-shadow(0 10px 14px rgba(20,52,42,.22)); }
-  .badge { position:absolute; top:12px; inset-inline-start:12px; background:var(--accent); color:#fff;
-    font-size:12.5px; font-weight:700; padding:4px 11px; border-radius:999px; }
-  .card .body { padding:16px 17px 18px; display:flex; flex-direction:column; gap:7px; flex:1; }
-  .cat { font-size:12.5px; font-weight:600; color:var(--gold); letter-spacing:.2px; }
-  .card h3 { margin:0; font-size:16.5px; line-height:1.55; }
-  .desc { margin:0; font-size:13.5px; color:var(--muted); line-height:1.75; flex:1; }
-  .price-row { display:flex; align-items:baseline; gap:9px; }
-  .price { font-size:20px; font-weight:700; color:var(--green); }
-  .price small { font-size:13px; font-weight:500; }
-  .old { color:var(--muted); text-decoration:line-through; font-size:14px; }
-  .stock { font-size:13px; font-weight:600; display:flex; align-items:center; gap:7px; }
-  .stock .dot { box-shadow:none; }
-  .stock.in { color:var(--ok); } .stock.in .dot { background:var(--ok); }
-  .stock.low { color:#9a6a00; } .stock.low .dot { background:#d9a400; }
-  .stock.out { color:var(--out); } .stock.out .dot { background:var(--out); }
-  .ask-btn { margin-top:8px; width:100%; padding:11px; border-radius:12px; border:1.5px solid var(--green);
-    background:transparent; color:var(--green); font:inherit; font-weight:600; font-size:14.5px; cursor:pointer; }
-  .ask-btn:hover { background:var(--green); color:#fff; }
+  h2{margin:0 0 4px;font-size:20px;font-weight:700}
+  .sub{margin:0 0 14px;color:var(--muted);font-size:14.5px}
 
-  .zones { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:18px; }
-  .zone { background:var(--green); color:#eef3ee; border-radius:var(--radius); padding:22px; }
-  .zone h3 { margin:0 0 8px; font-size:17px; color:#fff; }
-  .zone .fee { font-size:26px; font-weight:700; color:#fff; }
-  .zone .fee small { font-size:14px; font-weight:500; color:#cfe0d6; }
-  .zone p { margin:6px 0 0; color:#cfe0d6; line-height:1.8; font-size:14px; }
-  .zone.light { background:var(--paper); border:1.5px dashed var(--gold); color:var(--ink); }
-  .zone.light h3, .zone.light .fee { color:var(--green); }
-  .zone.light p { color:var(--muted); }
+  table.products{width:100%;border-collapse:collapse}
+  table.products th{font-size:13.5px;font-weight:600;color:var(--muted);text-align:start;padding:8px 10px;border-bottom:2px solid var(--ink)}
+  table.products td{padding:14px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  .p-name{font-weight:600;font-size:16.5px;line-height:1.5}
+  .p-desc{color:var(--muted);font-size:14px;line-height:1.65}
+  .p-cat{color:var(--muted);font-size:13px}
+  .price{font-weight:700;white-space:nowrap}
+  .old{color:var(--muted);text-decoration:line-through;font-size:14px;white-space:nowrap}
+  .stock{font-size:14px;font-weight:600;white-space:nowrap}
+  .stock.in{color:var(--green)} .stock.low{color:var(--amber)} .stock.out{color:var(--red)}
+  .ask-btn{background:none;border:0;padding:0;color:var(--green);font-size:14.5px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+  .ask-btn:hover{color:var(--ink)}
+  @media(max-width:560px){
+    table.products th:nth-child(3),table.products td:nth-child(3){display:none}
+    table.products td{padding:12px 6px}
+  }
 
-  .steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px; }
-  .step { background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:22px; }
-  .step .n { width:38px; height:38px; border-radius:50%; background:#f3ecdd; color:var(--accent);
-    display:grid; place-items:center; font-weight:700; font-size:17px; margin-bottom:12px; }
-  .step h3 { margin:0 0 7px; font-size:16.5px; color:var(--green); }
-  .step p { margin:0; color:var(--muted); line-height:1.85; font-size:14.5px; }
+  .delivery{margin-top:38px}
+  table.zones{width:100%;border-collapse:collapse;max-width:620px}
+  table.zones td{padding:12px;border-bottom:1px solid var(--line)}
+  table.zones td:last-child{text-align:end;font-weight:600;white-space:nowrap}
+  .delivery p{color:var(--muted);font-size:14.5px;max-width:44em}
 
-  footer { border-top:1px solid var(--line); padding-block:28px 40px; margin-top:20px; }
-  footer .wrap { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;
-    color:var(--muted); font-size:13.5px; line-height:1.9; }
-  footer a { color:var(--green); font-weight:600; }
+  /* customer service */
+  .support{border:1px solid var(--line);background:var(--bg);position:sticky;top:16px}
+  @media(max-width:920px){.support{position:static}}
+  .support-head{border-bottom:1px solid var(--line);padding:16px}
+  .support-head .who{font-weight:700;font-size:17px;line-height:1.4}
+  .support-head .status{color:var(--muted);font-size:13.5px}
+  #log{padding:16px;display:flex;flex-direction:column;gap:8px;min-height:230px;max-height:420px;overflow-y:auto;background:var(--soft)}
+  .msg{padding:8px 12px;border-radius:8px;line-height:1.8;font-size:15px;white-space:pre-wrap;max-width:90%;overflow-wrap:break-word}
+  .msg.me{background:var(--green);color:var(--paper);align-self:flex-start;border-end-start-radius:2px}
+  .msg.bot{background:var(--paper);border:1px solid var(--line);align-self:flex-end;border-end-end-radius:2px}
+  .msg.note{background:transparent;border:0;color:var(--muted);font-size:13px;padding:0 2px;align-self:flex-end}
+  .thinking{color:var(--muted)}
+  .toolrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .toolchip{font-size:12.5px;color:var(--green);border:1px solid var(--chip-line);background:var(--chip-bg);padding:4px 8px;border-radius:4px}
+  .faq{padding:12px 16px 4px}
+  .faq p{margin:0 0 8px;font-size:13.5px;color:var(--muted);font-weight:600}
+  .faq button{display:block;background:none;border:0;padding:3px 0;color:var(--green);font-size:14.5px;cursor:pointer;text-align:start}
+  .faq button:hover{text-decoration:underline;text-underline-offset:4px}
+  .faq button:disabled{color:var(--muted);cursor:default;text-decoration:none}
+  .askbar{display:flex;gap:8px;padding:16px}
+  .askbar input{flex:1;min-width:0;padding:12px;border:1px solid var(--field-line);border-radius:6px;font:inherit;font-size:15px;color:var(--ink);background:var(--paper)}
+  .askbar input:focus{outline:2px solid var(--green);outline-offset:0;border-color:transparent}
+  .send{flex:none;padding:12px 20px;border:0;border-radius:6px;background:var(--ink);color:var(--paper);font-size:15px;font-weight:600;cursor:pointer;transition:background-color .2s ease}
+  .send:hover{background:var(--green)}
+  .send:disabled{background:#8f8c82;color:#e8e6df;cursor:default}
+  aiconnect-chat{--aic-inline-height:520px;display:block;margin-top:24px}
+
+  footer{border-top:1px solid var(--line);padding-block:24px 32px;color:var(--muted);font-size:14px}
+  footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  footer a{color:var(--green)}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 
-<div class="topbar"><div class="wrap">
-  <span><b>الدفع عند الاستلام</b> في كل المحافظات</span>
-  <span>شحن مجاني للطلبات فوق <b>1000 جنيه</b></span>
-  <span>القاهرة والجيزة خلال <b>1–2 يوم عمل</b></span>
-</div></div>
+<div class="announce">الدفع عند الاستلام في كل المحافظات، وشحن مجاني للطلبات فوق <b>1000 جنيه</b></div>
 
 <header class="site"><div class="wrap">
   <a class="brand" href="#">
-    <span class="mark" aria-hidden="true">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 21c-4.5-2.2-7-6-7-11V5.5C8 4 10.6 3.2 13 3.2c2.4 0 4.6.7 6.5 2C19 9.6 17.8 15 12 21Z" fill="#c8a15a"/><path d="M12 21C12 15 13.5 9.5 17.5 5.8" stroke="#14342a" stroke-width="1.6" stroke-linecap="round"/></svg>
-    </span>
-    <span><span class="name">متجر نورا</span><br><span class="tag">للعناية الطبيعية</span></span>
+    <span class="name">متجر نورا</span>
+    <span class="tag">للعناية الطبيعية</span>
   </a>
   <nav class="site">
     <a href="#products">المنتجات</a>
-    <a href="#ask">اسأل المتجر</a>
-    <a href="#delivery">التوصيل والدفع</a>
+    <a href="#delivery">الشحن والدفع</a>
+    <a href="#ask">خدمة العملاء</a>
   </nav>
 </div></header>
 
-<section class="hero"><div class="wrap">
+<div class="wrap intro">
+  <h1>منتجات عناية طبيعية، توصلك لحد الباب والدفع عند الاستلام</h1>
+  <p>لو عايز تعرف سعر منتج أو هو متوفر ولا لأ أو الشحن لمحافظتك كام، اسأل خدمة العملاء وهترد عليك من بيانات المتجر على طول.</p>
+</div>
+
+<main class="wrap layout">
   <div>
-    <span class="eyebrow">عناية طبيعية من مصر</span>
-    <h1>اسأل المتجر بالعربي،<br>والرد من <span class="hl">بياناته الحقيقية</span></h1>
-    <p class="lead">قبل ما تطلب، اسأل عن أي منتج: سعره، متوفر ولا لأ، الشحن كام لمحافظتك،
-      أو حالة طلبك. المساعد بيراجع كتالوج المتجر والمخزون الأول، وبعدين يرد عليك —
-      فالسعر اللي تسمعه هو سعر المتجر نفسه.</p>
-    <div class="cta">
-      <a class="btn primary" href="#ask">اسأل عن منتج</a>
-      <a class="btn ghost" href="#products">شوف المنتجات</a>
-    </div>
-    <div class="facts">
-      <div class="fact"><b>الدفع عند الاستلام</b><span>كاش أو بالكارت عند الباب</span></div>
-      <div class="fact"><b>إجابة من الكتالوج</b><span>الأسعار والمخزون من بيانات المتجر</span></div>
-      <div class="fact"><b>شحن لكل المحافظات</b><span>ومجاني فوق 1000 جنيه</span></div>
-    </div>
+    <section id="products">
+      <h2>المنتجات</h2>
+      <p class="sub">الأسعار شاملة الضريبة. التوفر بيتحدّث مع المخزون.</p>
+      <table class="products">
+        <thead><tr><th>المنتج</th><th>السعر</th><th>التوفر</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+
+    <section class="delivery" id="delivery">
+      <h2>الشحن والدفع</h2>
+      <table class="zones">
+        <tr><td>القاهرة والجيزة، 1 إلى 2 يوم عمل</td><td>60 جنيه</td></tr>
+        <tr><td>الإسكندرية والدلتا، 2 إلى 3 أيام عمل</td><td>75 جنيه</td></tr>
+        <tr><td>الصعيد والمدن الجديدة، 3 إلى 5 أيام عمل</td><td>95 جنيه</td></tr>
+        <tr><td>طلبات فوق 1000 جنيه</td><td>شحن مجاني</td></tr>
+      </table>
+      <p>الدفع عند الاستلام كاش أو بالكارت. لو المنتج وصلك فيه عيب، كلمنا خلال 14 يوم ونبدّله أو نرجّع فلوسك.</p>
+    </section>
+    <div id="aiconnect-slot"></div>
   </div>
 
-  <div class="chat" id="ask">
-    <div class="chat-head">
-      <span class="avatar" aria-hidden="true">ن</span>
-      <div>
-        <div class="who">مساعد متجر نورا</div>
-        <div class="status"><span class="dot"></span>متصل — بيقرأ الأسعار والمخزون من المتجر</div>
-      </div>
+  <aside class="support" id="ask">
+    <div class="support-head">
+      <div class="who">خدمة عملاء نورا</div>
+      <div class="status">اسأل عن منتج أو طلبك، والرد من بيانات المتجر</div>
     </div>
     <div id="log" aria-live="polite"></div>
-    <div class="chips">
-      <button class="chip" type="button">عندكم زيت أرغان؟ بكام؟</button>
-      <button class="chip" type="button">فيه دفع عند الاستلام؟ الشحن كام للقاهرة؟</button>
-      <button class="chip" type="button">حالة الطلب 1042؟</button>
-      <button class="chip" type="button">سيروم فيتامين سي متوفر؟</button>
+    <div class="faq">
+      <p>أسئلة بتتكرر</p>
+      <button type="button">عندكم زيت أرغان؟ بكام؟</button>
+      <button type="button">فيه دفع عند الاستلام؟ الشحن كام للقاهرة؟</button>
+      <button type="button">حالة الطلب 1042؟</button>
+      <button type="button">سيروم فيتامين سي متوفر؟</button>
     </div>
     <form class="askbar" id="ask-form">
-      <input id="q" placeholder="اكتب سؤالك… مثال: الشامبو بكام ومتوفر؟" autocomplete="off" aria-label="سؤالك للمتجر">
-      <button class="send" id="send" type="submit" aria-label="ابعت السؤال">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.5 3.5 11 13M20.5 3.5 14 20.8l-3-7.8-7.8-3L20.5 3.5Z" stroke="#fff" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" transform="scale(-1,1) translate(-24,0)"/></svg>
-      </button>
+      <input id="q" placeholder="اكتب سؤالك هنا" autocomplete="off" aria-label="سؤالك لخدمة العملاء">
+      <button class="send" id="send" type="submit">ابعت</button>
     </form>
-  </div>
-</div></section>
-
-<section class="block" id="products"><div class="wrap">
-  <div class="sec-head">
-    <div>
-      <h2>منتجات المتجر</h2>
-      <p>الأسعار والمخزون اللي شايفهم هنا هم نفس اللي المساعد بيرد بيهم.</p>
-    </div>
-  </div>
-  <div class="grid" id="grid"></div>
-</div></section>
-
-<section class="block" id="delivery" style="padding-top:6px"><div class="wrap">
-  <div class="sec-head">
-    <div>
-      <h2>التوصيل والدفع عند الاستلام</h2>
-      <p>ادفع لما الطلب يوصلك، كاش أو بالكارت عند الباب.</p>
-    </div>
-  </div>
-  <div class="zones">
-    <div class="zone"><h3>القاهرة والجيزة</h3><div class="fee">60 <small>جنيه</small></div><p>التوصيل خلال 1–2 يوم عمل</p></div>
-    <div class="zone"><h3>الإسكندرية والدلتا</h3><div class="fee">75 <small>جنيه</small></div><p>التوصيل خلال 2–3 أيام عمل</p></div>
-    <div class="zone"><h3>الصعيد والمدن الجديدة</h3><div class="fee">95 <small>جنيه</small></div><p>التوصيل خلال 3–5 أيام عمل</p></div>
-    <div class="zone light"><h3>شحن مجاني</h3><div class="fee">فوق 1000 <small>جنيه</small></div><p>لأي طلب إجماليه يعدي 1000 جنيه، في أي محافظة</p></div>
-  </div>
-</div></section>
-
-<section class="block" style="padding-top:6px"><div class="wrap">
-  <div class="sec-head"><div><h2>إزاي المساعد بيرد؟</h2></div></div>
-  <div class="steps">
-    <div class="step"><div class="n">1</div><h3>اسأل بالعربي</h3>
-      <p>اكتب سؤالك زي ما بتكلم أي حد: «عندكم زيت أرغان؟ بكام؟» أو «حالة الطلب 1042؟»</p></div>
-    <div class="step"><div class="n">2</div><h3>المساعد يراجع المتجر</h3>
-      <p>قبل ما يرد، بيدوّر في المنتجات ويراجع السعر والمخزون وسياسة التوصيل من أدوات المتجر.</p></div>
-    <div class="step"><div class="n">3</div><h3>إجابة تقدر تعتمد عليها</h3>
-      <p>الرد بييجي من بيانات المتجر نفسها، فمفيش سعر متخمّن ولا منتج «متوفر» وهو خلصان.</p></div>
-  </div>
-  <!-- Served by server.mjs, where /api/mcp exists for the AI Connect element. -->
-  <div id="aiconnect-slot"></div>
-</div></section>
+  </aside>
+</main>
 
 <footer><div class="wrap">
-  <span>متجر نورا — كتالوج تجريبي ببيانات على شكل WooCommerce، والمساعد بيرد من أدوات المتجر.</span>
-  <span>الكود: <a href="https://github.com/karimelzoser/aiconnect-arabic-woocommerce-demo">github.com/karimelzoser/aiconnect-arabic-woocommerce-demo</a></span>
+  <span>متجر نورا للعناية الطبيعية، القاهرة، مصر</span>
+  <span>الكود على <a href="https://github.com/karimelzoser/aiconnect-arabic-woocommerce-demo">GitHub</a></span>
 </div></footer>
 
 <script>
@@ -269,18 +177,18 @@
 const AGENT_URL = 'https://n8n.srv1387868.hstgr.cloud/webhook/tensorpass-demo-6411f3d5232b';
 
 // Same catalogue the server exposes as tools (store.mjs), for the product
-// grid and for answering if the agent endpoint cannot be reached.
+// list and for answering if the agent endpoint cannot be reached.
 const PRODUCTS = [
   { name:'زيت أرغان طبيعي 100 مل', cat:'العناية بالشعر', price:349, regular:420, stock:24,
-    desc:'زيت أرغان مغربي للشعر الجاف والتالف.', hue:['#e9dcc0','#d9c08d'], shape:'bottle', fill:'#b98a2f' },
+    desc:'زيت أرغان مغربي للشعر الجاف والتالف.' },
   { name:'كريم مرطب بالهيالورونيك 50 مل', cat:'العناية بالبشرة', price:279, regular:279, stock:8,
-    desc:'ترطيب يومي للبشرة الجافة والحساسة.', hue:['#dcebe2','#b9d4c2'], shape:'jar', fill:'#2e6b52' },
+    desc:'ترطيب يومي للبشرة الجافة والحساسة.' },
   { name:'سيروم فيتامين سي 30 مل', cat:'العناية بالبشرة', price:399, regular:450, stock:0,
-    desc:'سيروم تفتيح ونضارة.', hue:['#f6e3cf','#eec39a'], shape:'dropper', fill:'#d97c26' },
+    desc:'سيروم تفتيح ونضارة.' },
   { name:'شامبو خالي من السلفات 400 مل', cat:'العناية بالشعر', price:189, regular:220, stock:41,
-    desc:'مناسب للشعر المعالج بالبروتين والكيراتين.', hue:['#dfe8f2','#b8cce2'], shape:'pump', fill:'#3d6391' },
+    desc:'مناسب للشعر المعالج بالبروتين والكيراتين.' },
   { name:'ماسك طين مغربي 200 جم', cat:'العناية بالبشرة', price:159, regular:159, stock:3,
-    desc:'تنظيف عميق للمسام.', hue:['#efe0d8','#dec0ae'], shape:'jar', fill:'#9a5b3c' },
+    desc:'تنظيف عميق للمسام.' },
 ];
 const ORDERS = {
   '1042': { status:'قيد التجهيز', total:628, payment:'الدفع عند الاستلام', items:'زيت أرغان طبيعي 100 مل - عدد 1، كريم مرطب بالهيالورونيك 50 مل - عدد 1' },
@@ -294,47 +202,29 @@ const DELIVERY = [
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-function shapeSvg(p) {
-  const label = `<rect x="34" y="58" width="32" height="30" rx="3" fill="#fffdf9"/><path d="M40 68h20M40 76h14" stroke="${p.fill}" stroke-width="2.4" stroke-linecap="round"/>`;
-  const shapes = {
-    bottle: `<rect x="43" y="14" width="14" height="12" rx="2" fill="#14342a"/><path d="M43 26h14l5 12v58a8 8 0 0 1-8 8H46a8 8 0 0 1-8-8V38l5-12Z" fill="${p.fill}"/>${label}`,
-    dropper:`<rect x="45" y="10" width="10" height="16" rx="5" fill="#14342a"/><rect x="42" y="26" width="16" height="8" fill="#14342a"/><path d="M40 34h20l4 10v52a8 8 0 0 1-8 8H44a8 8 0 0 1-8-8V44l4-10Z" fill="${p.fill}"/>${label}`,
-    pump:   `<path d="M50 12h16v7H55v9h-9V19H36v-7h14Z" fill="#14342a"/><rect x="43" y="28" width="14" height="8" fill="#14342a"/><path d="M38 36h24l3 10v50a8 8 0 0 1-8 8H43a8 8 0 0 1-8-8V46l3-10Z" fill="${p.fill}"/>${label}`,
-    jar:    `<rect x="30" y="34" width="40" height="11" rx="3" fill="#14342a"/><path d="M28 45h44v45a12 12 0 0 1-12 12H40a12 12 0 0 1-12-12V45Z" fill="${p.fill}"/><rect x="36" y="60" width="28" height="26" rx="3" fill="#fffdf9"/><path d="M42 70h16M42 78h11" stroke="${p.fill}" stroke-width="2.4" stroke-linecap="round"/>`,
-  };
-  return `<svg width="86" height="112" viewBox="0 0 100 112" aria-hidden="true">${shapes[p.shape]}</svg>`;
-}
-
 function stockHtml(p) {
-  if (p.stock === 0) return '<span class="stock out"><span class="dot"></span>غير متوفر حالياً</span>';
-  if (p.stock <= 5) return `<span class="stock low"><span class="dot"></span>باقي ${p.stock} قطع بس</span>`;
-  return `<span class="stock in"><span class="dot"></span>متوفر (${p.stock} قطعة)</span>`;
+  if (p.stock === 0) return '<span class="stock out">غير متوفر حالياً</span>';
+  if (p.stock <= 5) return `<span class="stock low">باقي ${p.stock} قطع</span>`;
+  return '<span class="stock in">متوفر</span>';
 }
 
-document.getElementById('grid').innerHTML = PRODUCTS.map(p => `
-  <article class="card">
-    <div class="visual" style="background:linear-gradient(160deg,${p.hue[0]},${p.hue[1]})">
-      ${p.regular > p.price ? `<span class="badge">خصم ${Math.round((1 - p.price / p.regular) * 100)}%</span>` : ''}
-      ${shapeSvg(p)}
-    </div>
-    <div class="body">
-      <span class="cat">${esc(p.cat)}</span>
-      <h3>${esc(p.name)}</h3>
-      <p class="desc">${esc(p.desc)}</p>
-      <div class="price-row">
-        <span class="price">${p.price} <small>جنيه</small></span>
-        ${p.regular > p.price ? `<span class="old">${p.regular} جنيه</span>` : ''}
-      </div>
-      ${stockHtml(p)}
-      <button class="ask-btn" type="button" data-ask="${esc(p.name)}">اسأل عن المنتج ده</button>
-    </div>
-  </article>`).join('');
+document.getElementById('rows').innerHTML = PRODUCTS.map(p => `
+  <tr>
+    <td>
+      <div class="p-name">${esc(p.name)}</div>
+      <div class="p-desc">${esc(p.desc)}</div>
+      <div class="p-cat">${esc(p.cat)}</div>
+    </td>
+    <td><span class="price">${p.price} جنيه</span>${p.regular > p.price ? `<br><span class="old">${p.regular} جنيه</span>` : ''}</td>
+    <td>${stockHtml(p)}</td>
+    <td><button class="ask-btn" type="button" data-ask="${esc(p.name)}">اسأل عنه</button></td>
+  </tr>`).join('');
 
 // The AI Connect element needs the MCP endpoint that server.mjs serves,
 // so it only appears when this page is not on static hosting.
 if (!location.hostname.endsWith('.github.io') && location.protocol !== 'file:') {
   document.getElementById('aiconnect-slot').innerHTML = `
-    <aiconnect-chat variant="inline" mcp="/api/mcp" heading="مساعد متجر نورا" credit
+    <aiconnect-chat variant="inline" mcp="/api/mcp" heading="خدمة عملاء نورا" credit
       system="You are the assistant of an Egyptian Arabic WooCommerce store. Always answer in Arabic (Egyptian dialect, friendly and short). Before quoting any price, stock, delivery fee or order status, call the store tools (search_products, check_stock, delivery_cod_info, order_status). Never invent prices or availability; if a tool returns nothing, say so plainly."
       suggestions='["عندكم زيت أرغان؟ بكام؟","فيه دفع عند الاستلام؟","حالة الطلب 1042؟"]'
       tool-labels='{"search_products":"بدوّر في المنتجات","check_stock":"بشوف المخزون","delivery_cod_info":"بشوف التوصيل والدفع","order_status":"بشوف حالة الطلب"}'></aiconnect-chat>`;
@@ -346,7 +236,7 @@ function answerFromCatalogue(q) {
     const o = ORDERS[orderNo];
     return o
       ? `طلبك رقم ${orderNo} حالته: ${o.status}. الإجمالي ${o.total} جنيه، والدفع: ${o.payment}. المنتجات: ${o.items}.`
-      : 'رقم الطلب غير موجود. جرّب 1042 أو 1043 في الديمو.';
+      : 'رقم الطلب غير موجود. جرّب 1042 أو 1043.';
   }
   if (/توصيل|شحن|استلام|كاش|delivery|cod/i.test(q)) {
     const zones = DELIVERY.map(([name, fee, days]) => `${name} ${fee} جنيه - ${days}`).join('، ');
@@ -354,7 +244,7 @@ function answerFromCatalogue(q) {
   }
   const words = q.replace(/عندكم|فيه|سعر|بكام|متوفر|؟|\?/g, '').trim().split(/\s+/).filter(w => w.length > 2);
   const hits = PRODUCTS.filter(p => words.some(w => p.name.includes(w)));
-  if (!hits.length) return 'مش لاقي المنتج ده في المتجر. جرّب اسم منتج زي «زيت أرغان» أو «شامبو».';
+  if (!hits.length) return 'مش لاقي المنتج ده عندنا. جرّب اسم منتج زي «زيت أرغان» أو «شامبو».';
   return hits.map(p =>
     `${p.name}: ${p.price} جنيه${p.regular > p.price ? ` بدل ${p.regular}` : ''} - ${p.stock > 0 ? `متوفر - ${p.stock} قطعة` : 'غير متوفر حالياً'}.`
   ).join('\n');
@@ -381,16 +271,15 @@ function showThinking(q) {
     : ['البحث في المنتجات', 'السعر والمخزون'];
   const div = document.createElement('div');
   div.className = 'msg bot';
-  div.innerHTML = `<span class="thinking"><span class="label">بفكّر في سؤالك</span>
-    <span class="dots"><i></i><i></i><i></i></span></span><div class="toolrow"></div>`;
+  div.innerHTML = `<span class="thinking">لحظة، بشوف لك…</span><div class="toolrow"></div>`;
   log.appendChild(div);
   log.scrollTop = log.scrollHeight;
-  const label = div.querySelector('.label');
+  const label = div.querySelector('.thinking');
   const row = div.querySelector('.toolrow');
   const steps = [
-    [2200, 'بدوّر في منتجات المتجر', tools[0]],
-    [5500, 'براجع السعر والمخزون', tools[1]],
-    [11000, 'بجهّز الرد', null],
+    [2200, 'بدوّر في منتجات المتجر…', tools[0]],
+    [5500, 'براجع السعر والمخزون…', tools[1]],
+    [11000, 'بجهّز الرد…', null],
   ];
   const timers = steps.map(([at, text, chip]) => setTimeout(() => {
     label.textContent = text;
@@ -409,7 +298,7 @@ async function ask(q) {
   if (busy || !q) return;
   busy = true;
   sendBtn.disabled = true;
-  document.querySelectorAll('.chip').forEach(c => c.disabled = true);
+  document.querySelectorAll('.faq button').forEach(c => c.disabled = true);
   addMsg(q, 'me');
   const stopThinking = showThinking(q);
   try {
@@ -431,15 +320,15 @@ async function ask(q) {
   } catch {
     stopThinking();
     addMsg(answerFromCatalogue(q), 'bot');
-    addMsg('ملحوظة: المساعد مش متاح دلوقتي، فالرد ده من كتالوج المتجر مباشرة.', 'note');
+    addMsg('الرد ده من بيانات المتجر مباشرة لأن خدمة الرد الآلي مش متاحة دلوقتي.', 'note');
   } finally {
     busy = false;
     sendBtn.disabled = false;
-    document.querySelectorAll('.chip').forEach(c => c.disabled = false);
+    document.querySelectorAll('.faq button').forEach(c => c.disabled = false);
   }
 }
 
-addMsg('أهلاً بيك في متجر نورا. اسألني عن أي منتج أو عن التوصيل والدفع عند الاستلام، وأنا أراجع بيانات المتجر وأرد عليك.', 'bot');
+addMsg('أهلاً بيك في متجر نورا. اسألني عن أي منتج أو عن الشحن والدفع عند الاستلام.', 'bot');
 
 document.getElementById('ask-form').addEventListener('submit', e => {
   e.preventDefault();
@@ -447,8 +336,8 @@ document.getElementById('ask-form').addEventListener('submit', e => {
   const q = input.value.trim();
   if (q) { ask(q); input.value = ''; }
 });
-document.querySelectorAll('.chip').forEach(chip =>
-  chip.addEventListener('click', () => ask(chip.textContent.trim())));
+document.querySelectorAll('.faq button').forEach(btn =>
+  btn.addEventListener('click', () => ask(btn.textContent.trim())));
 document.querySelectorAll('[data-ask]').forEach(btn =>
   btn.addEventListener('click', () => {
     document.getElementById('ask').scrollIntoView({ behavior: 'smooth', block: 'center' });
