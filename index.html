@@ -209,6 +209,8 @@ footer p{font-size:14.5px;margin:0;max-width:26em}
 .chat.open{transform:none;opacity:1}
 @media(max-width:640px){.chat{height:min(620px,68dvh)}}
 @media(prefers-reduced-motion:reduce){.loader-bar i{animation:none}.chat{transition:none}}
+.aiconnect-box{padding-block:48px 56px}
+aiconnect-chat{--aic-inline-height:520px;--aic-font:var(--font);display:block;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
 </style>
 </head>
 <body>
@@ -296,6 +298,10 @@ footer p{font-size:14.5px;margin:0;max-width:26em}
         <li><div><b>ادفع عند الاستلام</b>كاش أو بالكارت لما الطلب يوصلك.</div></li>
       </ol>
     </div>
+  </section>
+  <section class="aiconnect-box" id="ai-connect">
+    <div class="sec-head"><div><h2>اسأل خدمة العملاء</h2><p class="sub">الشات ده شغال بـ AI Connect من TensorPass، وبيجاوب من بيانات المتجر. الرد بيشتغل على حساب الذكاء الاصطناعي بتاعك انت، مش على حساب المتجر.</p></div></div>
+    <div id="aiconnect-slot"></div>
   </section>
 </main>
 
@@ -656,6 +662,79 @@ document.querySelectorAll('.faq button').forEach(btn =>
   else window.addEventListener('load',finish);
   setTimeout(finish,1800); /* never trap the visitor behind the loader */
 })();
+</script>
+
+<script>
+// AI Connect (TensorPass) chat. Plain HTML on purpose: this is what a
+// WooCommerce store integration looks like, one script tag and one element.
+// The site key is public by design; it turns on the free answers and the
+// TensorPass plan sign-in for visitors without AI Wallet.
+const TENSORPASS_SITE_KEY = 'tpk_5wwgkikYf2GDP8b7QVrzPIvp';
+const MCP_URL = location.hostname.endsWith('.github.io') || location.protocol === 'file:'
+  ? 'https://tensorpass-demo.srv1387868.hstgr.cloud/api/mcp'
+  : '/api/mcp';
+
+// The same four tools server.mjs exposes over MCP, over the catalogue on
+// this page. Used only if the MCP server does not answer, so the chat
+// never sits there broken.
+const storeTools = {
+  async listTools() {
+    return [
+      { name: 'search_products', description: 'Search the store catalogue. Returns price in EGP, stock and description. Always use before quoting any price.', inputSchema: { type: 'object', properties: { query: { type: 'string' }, limit: { type: 'integer' } } } },
+      { name: 'check_stock', description: 'Check stock and current price for one product by Arabic name.', inputSchema: { type: 'object', properties: { name: { type: 'string' } } } },
+      { name: 'delivery_cod_info', description: 'Delivery zones, fees, times, free-shipping threshold and cash-on-delivery availability.', inputSchema: { type: 'object', properties: {} } },
+      { name: 'order_status', description: 'Look up an order by its number: status, total, payment method, items.', inputSchema: { type: 'object', properties: { order_id: { type: 'string' } }, required: ['order_id'] } },
+    ];
+  },
+  async callTool(name, args = {}) {
+    if (name === 'delivery_cod_info') {
+      return JSON.stringify({ currency: 'EGP', cod_available: true, zones: ZONES, free_shipping_over: FREE_OVER });
+    }
+    if (name === 'order_status') {
+      const o = ORDERS[String(args.order_id)];
+      return JSON.stringify(o ? { order: { id: args.order_id, ...o } } : { error: 'رقم الطلب غير موجود. جرّب 1042 أو 1043 في الديمو.' });
+    }
+    const words = String(args.query || args.name || '').split(/\s+/).filter(w => w.length > 2);
+    const hits = PRODUCTS.filter(p => !words.length || words.some(w => p.name.includes(w) || p.cat.includes(w)));
+    return JSON.stringify({ source: 'demo-catalogue', products: hits.slice(0, args.limit || 5).map(p => ({ name: p.name, price_egp: p.price, regular_price_egp: p.regular, in_stock: p.stock > 0, stock_quantity: p.stock, category: p.cat, description: p.desc })) });
+  },
+};
+
+async function mountAiConnect() {
+  const el = document.createElement('aiconnect-chat');
+  el.setAttribute('variant', 'inline');
+  el.setAttribute('locale', 'ar');
+  el.setAttribute('heading', 'خدمة عملاء نورا');
+  el.setAttribute('intro', 'أهلاً بيك. اسأل عن منتج أو الشحن أو طلبك.');
+  el.setAttribute('placeholder', 'اكتب سؤالك هنا');
+  el.setAttribute('credit', '');
+  el.setAttribute('site-key', TENSORPASS_SITE_KEY);
+  el.setAttribute('system', 'You are the assistant of an Egyptian Arabic WooCommerce store. Always answer in Arabic (Egyptian dialect, friendly and short). Before quoting any price, stock, delivery fee or order status, call the store tools (search_products, check_stock, delivery_cod_info, order_status). Never invent prices or availability; if a tool returns nothing, say so plainly.');
+  el.setAttribute('suggestions', JSON.stringify(['عندكم زيت أرغان؟ بكام؟', 'فيه دفع عند الاستلام؟', 'حالة الطلب 1042؟']));
+  el.setAttribute('tool-labels', JSON.stringify({ search_products: 'بدوّر في المنتجات', check_stock: 'بشوف المخزون', delivery_cod_info: 'بشوف التوصيل والدفع', order_status: 'بشوف حالة الطلب' }));
+
+  // Prefer the MCP server. If it does not answer, hand the element the
+  // in-page tools instead of leaving it pointing at a dead address.
+  let mcpUp = false;
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 3500);
+    const health = MCP_URL.replace(/\/api\/mcp$/, '/healthz');
+    mcpUp = (await fetch(health, { signal: ctrl.signal })).ok;
+    clearTimeout(t);
+  } catch { mcpUp = false; }
+  if (mcpUp) el.setAttribute('mcp', MCP_URL);
+  else el.tools = storeTools;
+
+  document.getElementById('aiconnect-slot').appendChild(el);
+
+  const script = document.createElement('script');
+  script.src = 'https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js';
+  script.setAttribute('data-site-key', TENSORPASS_SITE_KEY);
+  script.defer = true;
+  document.head.appendChild(script);
+}
+mountAiConnect();
 </script>
 </body>
 </html>

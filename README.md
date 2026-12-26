@@ -6,7 +6,8 @@ assistant answers from the store's own data. Prices, stock, delivery fees,
 cash on delivery and order status are never answered from the model's
 memory: the agent must call a store tool first.
 
-Live: https://karimelzoser.github.io/aiconnect-arabic-woocommerce-demo/
+Live: https://tensorpass-demo.srv1387868.hstgr.cloud
+Static copy: https://karimelzoser.github.io/aiconnect-arabic-woocommerce-demo/
 
 ## How it works
 
@@ -27,6 +28,25 @@ Live: https://karimelzoser.github.io/aiconnect-arabic-woocommerce-demo/
 - If the agent endpoint cannot be reached, the page answers from the
   catalogue it already loaded, so the customer is never left staring at
   a broken chat.
+- The page also carries the AI Connect chat element
+  (`@tensorpass/aiconnect-elements`, Arabic locale, Arabic tool labels).
+  Plain HTML on purpose: that is what a WooCommerce store integration
+  looks like, one script tag and one element, no build step. The element
+  talks to the MCP endpoint above; if the server does not answer, the
+  page hands it the same four tools in-page instead of a dead chat. The
+  TensorPass site key is wired in, so visitors without AI Wallet get
+  the free answers and the TensorPass plan sign-in.
+
+## Honest limits
+
+- I do not have the AI Wallet extension installed, so I have not tested
+  the wallet path end to end. What I have tested: the element rendering
+  in Arabic, the MCP endpoint answering initialize, tools/list and
+  tools/call, and the fallback chat answering from the same tools.
+- The demo runs on a shared host domain, so TensorPass leaves it out of
+  Explore. The site key itself works on the domain; the listing is the
+  only part that does not.
+- The catalogue is sample data in the WooCommerce shape.
 
 ## Run it
 

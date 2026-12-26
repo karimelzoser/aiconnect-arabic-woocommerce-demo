@@ -40,11 +40,10 @@ createServer(async (req, res) => {
   const { pathname } = new URL(req.url || '/', 'http://localhost');
   try {
     if (pathname === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain', 'access-control-allow-origin': '*' }).end('ok'); return; }
-    // TensorPass checks this file to list the site in Explore. Set
-    // TENSORPASS_SITE_KEY in the environment once the key exists.
+    // TensorPass reads this file to check the domain owns the site key.
+    // The key is public by design, same one the page carries.
     if (pathname === '/.well-known/tensorpass-site.txt') {
-      const key = process.env.TENSORPASS_SITE_KEY;
-      if (!key) { res.writeHead(404).end('no site key configured'); return; }
+      const key = process.env.TENSORPASS_SITE_KEY || 'tpk_5wwgkikYf2GDP8b7QVrzPIvp';
       res.writeHead(200, { 'content-type': 'text/plain' }).end(`tensorpass-key=${key}\n`); return;
     }
     if (pathname === '/api/mcp') {
