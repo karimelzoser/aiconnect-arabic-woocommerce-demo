@@ -7,11 +7,11 @@
 <meta name="description" content="منتجات عناية طبيعية من مصر. الدفع عند الاستلام، والشحن لكل المحافظات.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#1a1c19;--muted:#62665f;--line:#e4e2d9;--bg:#fff;--soft:#f6f5f0;--cream:#fbfaf6;--green:#1e5631;--green2:#174326;--gold:#b07d2b;--red:#a4261b;--amber:#8a5a00;--font:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif}
+:root{--ink:#1a1c19;--muted:#62665f;--line:#e4e2d9;--bg:#fff;--soft:#f6f5f0;--cream:#fbfaf6;--green:#1e5631;--green2:#174326;--gold:#b07d2b;--red:#a4261b;--amber:#8a5a00;--font:"Cairo","IBM Plex Sans Arabic",Tahoma,Arial,sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth;overflow-x:clip}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.7;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16.5px;line-height:1.75;font-weight:500;letter-spacing:0;overflow-x:clip}
 a{color:inherit}button{font-family:inherit;cursor:pointer}img{display:block;max-width:100%}
 :focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .wrap{max-width:1240px;margin-inline:auto;padding-inline:22px}
@@ -173,6 +173,14 @@ table.zones td:last-child{text-align:end;font-weight:700;white-space:nowrap}
 .send:disabled{background:#b9bcb2;cursor:default}
 @media(max-width:640px){.chat{bottom:0;inset-inline-start:0;width:100vw;height:92dvh;border-radius:16px 16px 0 0}.chatfab{bottom:16px;inset-inline-start:16px}}
 
+.card.highlight{outline:3px solid var(--gold);outline-offset:3px;box-shadow:0 18px 44px rgba(176,125,43,.28)}
+.payopts{display:grid;gap:10px;margin:8px 0}
+.payopt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;background:#fff}
+.payopt:has(input:checked){border-color:var(--green);background:#eef4ef}
+.payopt b{display:block}.payopt span{color:var(--muted);font-size:13.5px}
+.actionrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.actionbtn{border:1px solid var(--green);background:var(--green);color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;font-size:13.5px}
+.actionbtn.ghost{background:#fff;color:var(--green)}
 .toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);background:var(--ink);color:#fff;border-radius:999px;padding:12px 24px;font-size:14.5px;font-weight:600;z-index:70;transition:transform .3s;max-width:92vw;text-align:center}
 .toast.show{transform:translate(-50%,0)}
 
@@ -304,7 +312,7 @@ footer p{font-size:14.5px;margin:0;max-width:26em}
     <button type="button">عندكم زيت أرغان؟ بكام؟</button>
     <button type="button">فيه دفع عند الاستلام؟ الشحن كام للقاهرة؟</button>
     <button type="button">حالة الطلب 1042؟</button>
-    <button type="button">سيروم فيتامين سي متوفر؟</button>
+    <button type="button">ضيف زيت أرغان للسلة وادفع أونلاين</button>
   </div>
   <form class="askbar" id="ask-form">
     <input id="q" placeholder="اكتب سؤالك هنا" autocomplete="off" aria-label="سؤالك لخدمة العملاء">
@@ -358,7 +366,7 @@ function renderGrid(){
     (!query || p.name.includes(query) || p.cat.includes(query) || p.desc.includes(query)));
   document.getElementById('grid').innerHTML = list.length ? list.map(p => {
     const off = p.regular > p.price ? Math.round((1 - p.price/p.regular) * 100) : 0;
-    return `<article class="card">
+    return `<article class="card" id="product-${p.id}" data-product="${p.id}">
       <div class="ph"><img src="${p.img}" alt="${esc(p.name)}" loading="lazy">
         ${p.stock === 0 ? '<span class="badge out">نفدت الكمية</span>' : off ? `<span class="badge">خصم ${off}%</span>` : ''}
       </div>
@@ -420,7 +428,7 @@ function totalsHtml(zone){
       : '<div class="freenote">الشحن مجاني لطلبك</div>'}
     <div class="row"><span>المجموع الفرعي</span><span>${money(sub)}</span></div>
     <div class="row"><span>الشحن (${esc(zone.name)})</span><span>${fee === 0 ? 'مجاني' : money(fee)}</span></div>
-    <div class="row grand"><span>الإجمالي عند الاستلام</span><span>${money(sub + fee)}</span></div>`;
+    <div class="row grand"><span>الإجمالي</span><span>${money(sub + fee)}</span></div>`;
 }
 
 function renderDrawer(){
@@ -433,7 +441,7 @@ function renderDrawer(){
       <div class="tick"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
       <h3>شكراً، طلبك وصلنا</h3>
       <p>رقم الطلب <span class="orderno">${lastOrder.no}</span></p>
-      <p>الإجمالي عند الاستلام: <b>${money(lastOrder.total)}</b></p>
+      <p>الإجمالي: <b>${money(lastOrder.total)}</b></p>
       <p>هنأكد الطلب معاك قبل الشحن، والتوصيل ${esc(lastOrder.zone.days)}.</p>
       <p>تقدر تسأل خدمة العملاء عن حالة طلبك برقمه في أي وقت.</p>
     </div>`;
@@ -451,7 +459,10 @@ function renderDrawer(){
       <div class="field"><label for="co-zone">المحافظة</label>
         <select id="co-zone">${ZONES.map((z, i) => `<option value="${i}">${esc(z.name)} - شحن ${z.fee} جنيه - ${esc(z.days)}</option>`).join('')}</select></div>
       <div class="field"><label for="co-address">العنوان بالتفصيل</label><textarea id="co-address" required rows="2" placeholder="الشارع، رقم العمارة، علامة مميزة"></textarea></div>
-      <div class="paybox"><b>الدفع عند الاستلام</b><br>هتدفع كاش أو بالكارت لما الطلب يوصلك. مفيش دفع مقدم.</div>
+      <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:700;margin-bottom:8px">طريقة الدفع</legend><div class="payopts">
+<label class="payopt"><input type="radio" name="pay" value="cod" ${window.__pay==='online'?'':'checked'}><span><b>الدفع عند الاستلام</b><span>كاش أو كارت عند الباب، بدون دفع مقدم.</span></span></label>
+<label class="payopt"><input type="radio" name="pay" value="online" ${window.__pay==='online'?'checked':''}><span><b>الدفع أونلاين</b><span>كارت بنكي أو InstaPay. سيتم تحويلك لصفحة دفع آمنة بعد تأكيد الطلب.</span></span></label>
+</div></fieldset>
     </form>`;
     const zoneSel = document.getElementById('co-zone');
     const paintFoot = () => {
@@ -467,7 +478,7 @@ function renderDrawer(){
       const sub = subtotal(), fee = sub >= FREE_OVER ? 0 : zone.fee;
       const no = String(1044 + Math.floor(Math.random() * 800));
       lastOrder = { no, total: sub + fee, zone };
-      ORDERS[no] = { status:'تم استلام الطلب وجاري التأكيد', total: sub + fee, payment:'الدفع عند الاستلام',
+      ORDERS[no] = { status:'تم استلام الطلب وجاري التأكيد', total: sub + fee, payment:document.querySelector('input[name=pay]:checked')?.value==='online'?'الدفع أونلاين (كارت / InstaPay)':'الدفع عند الاستلام',
         items: cartItems().map(({p, qty}) => `${p.name} - عدد ${qty}`).join('، ') };
       cart.clear(); view = 'success'; renderDrawer();
     });
@@ -495,7 +506,7 @@ function renderDrawer(){
       <div class="lt">${money(p.price * qty)}</div>
     </div>`).join('');
   foot.innerHTML = totalsHtml(ZONES[0]) +
-    `<button class="checkout-btn" type="button" id="go-checkout">إتمام الطلب - الدفع عند الاستلام</button>
+    `<button class="checkout-btn" type="button" id="go-checkout">إتمام الطلب</button>
      <div class="freenote" style="text-align:center;margin-top:8px">الشحن النهائي بيتحسب حسب المحافظة في الخطوة الجاية</div>`;
   document.getElementById('go-checkout').addEventListener('click', () => { view = 'checkout'; renderDrawer(); });
 }
@@ -579,6 +590,15 @@ function showThinking(q){
   }, at));
   return () => { timers.forEach(clearTimeout); div.remove(); };
 }
+
+/* agent site actions */
+function findProduct(q){const t=q.toLowerCase();const keys=[['أرغان',101],['ارغان',101],['هيالورونيك',102],['مرطب',102],['فيتامين سي',103],['سيروم',103],['شامبو',104],['ماسك',105],['طين',105]];for(const [k,id] of keys)if(t.includes(k))return PRODUCTS.find(p=>p.id===id);return PRODUCTS.find(p=>t.includes(p.name.split(' ')[0]));}
+function showProduct(p){if(!p)return;activeCat='الكل';query='';document.getElementById('search').value='';renderCats();renderGrid();const el=document.getElementById('product-'+p.id);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('highlight');setTimeout(()=>el.classList.remove('highlight'),3500);} }
+function addToCart(p,qty=1){if(!p||p.stock===0)return false;cart.set(p.id,Math.min(p.stock,(cart.get(p.id)||0)+qty));document.getElementById('cart-count').textContent=cartQty();toast(`اتضاف «${p.name}» للسلة`);return true;}
+function goCheckout(online){window.__pay=online?'online':'cod';view='checkout';closeChat();openDrawer();setTimeout(()=>document.querySelector('input[name=pay]:checked')?.scrollIntoView({block:'center'}),350);}
+function actionButtons(p){const d=document.createElement('div');d.className='msg bot';d.innerHTML='تحب أكمل لك إيه؟<div class="actionrow"></div>';const r=d.querySelector('.actionrow');const mk=(t,fn,g)=>{const b=document.createElement('button');b.className='actionbtn'+(g?' ghost':'');b.textContent=t;b.onclick=fn;r.appendChild(b);};if(p&&p.stock>0){mk('شوف المنتج',()=>{closeChat();showProduct(p);});mk('ضيفه للسلة',()=>{addToCart(p);addMsg(`تمام، ضفت «${p.name}» للسلة. تحب تكمل الدفع؟`,'bot');actionButtons(null);});}mk('افتح السلة',()=>{view='cart';openDrawer();},1);mk('الدفع أونلاين',()=>goCheckout(true));mk('الدفع عند الاستلام',()=>goCheckout(false),1);log.appendChild(d);log.scrollTop=log.scrollHeight;}
+function handleIntent(q){const p=findProduct(q);const wantsAdd=/ضيف|اضف|أضف|حط|add/i.test(q);const wantsShow=/شوف|وريني|اعرض|show|عندكم|بكام|سعر|متوفر/i.test(q);const online=/أونلاين|اونلاين|online|كارت|instapay|إنستاباي/i.test(q);const checkout=/checkout|ادفع|دفع|أكمل الطلب|اكمل الطلب|إتمام/i.test(q);if(p&&wantsAdd&&addToCart(p)){setTimeout(()=>{if(checkout)goCheckout(online);else actionButtons(null);},600);return p;}if(checkout&&cartQty()>0){setTimeout(()=>goCheckout(online),600);return p;}if(p&&wantsShow){setTimeout(()=>showProduct(p),900);}return p;}
+
 async function ask(q){
   if (busy || !q) return;
   busy = true; sendBtn.disabled = true;
@@ -597,9 +617,9 @@ async function ask(q){
     const data = await r.json();
     const answer = String(data.output || '').replace(/\*\*/g, '').trim();
     if (!answer) throw new Error('empty answer');
-    stopThinking(); addMsg(answer, 'bot');
+    stopThinking(); addMsg(answer, 'bot'); const p=handleIntent(q); if(p||/سلة|دفع|checkout/i.test(q)) setTimeout(()=>actionButtons(p),400);
   } catch {
-    stopThinking(); addMsg(answerFromCatalogue(q), 'bot');
+    stopThinking(); addMsg(answerFromCatalogue(q), 'bot'); const p=handleIntent(q); if(p||/سلة|دفع|checkout/i.test(q)) setTimeout(()=>actionButtons(p),400);
   } finally {
     busy = false; sendBtn.disabled = false;
     document.querySelectorAll('.faq button').forEach(c => c.disabled = false);
