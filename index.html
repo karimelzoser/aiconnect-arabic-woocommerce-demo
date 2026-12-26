@@ -73,7 +73,7 @@
   @media(max-width:920px){.support{position:static}}
   .support-head{border-bottom:1px solid var(--line);padding:16px}
   .support-head .who{font-weight:700;font-size:17px;line-height:1.4}
-  .support-head .status{color:var(--muted);font-size:13.5px}
+  .support-head .status{color:var(--muted);font-size:13.5px;display:flex;align-items:center;gap:7px}.support-head .status::before{content:"";width:8px;height:8px;border-radius:50%;background:#2e7d46;flex:none}
   #log{padding:16px;display:flex;flex-direction:column;gap:8px;min-height:230px;max-height:420px;overflow-y:auto;background:var(--soft)}
   .msg{padding:8px 12px;border-radius:8px;line-height:1.8;font-size:15px;white-space:pre-wrap;max-width:90%;overflow-wrap:break-word}
   .msg.me{background:var(--green);color:var(--paper);align-self:flex-start;border-end-start-radius:2px}
@@ -93,8 +93,6 @@
   .send{flex:none;padding:12px 20px;border:0;border-radius:6px;background:var(--ink);color:var(--paper);font-size:15px;font-weight:600;cursor:pointer;transition:background-color .2s ease}
   .send:hover{background:var(--green)}
   .send:disabled{background:#8f8c82;color:#e8e6df;cursor:default}
-  .aiconnect-box{margin-top:42px}
-  aiconnect-chat{--aic-inline-height:520px;--aic-font:var(--font);display:block;border:1px solid var(--line)}
 
   footer{border-top:1px solid var(--line);padding-block:24px 32px;color:var(--muted);font-size:14px}
   footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -144,17 +142,12 @@
       </table>
       <p>الدفع عند الاستلام كاش أو بالكارت. لو المنتج وصلك فيه عيب، كلمنا خلال 14 يوم ونبدّله أو نرجّع فلوسك.</p>
     </section>
-    <section class="aiconnect-box">
-      <h2>اسأل خدمة العملاء</h2>
-      <p class="sub">الشات ده شغال بـ AI Connect من TensorPass، وبيجاوب من بيانات المتجر. الرد بيشتغل على حساب الذكاء الاصطناعي بتاعك انت، مش على حساب المتجر.</p>
-      <div id="aiconnect-slot"></div>
-    </section>
   </div>
 
   <aside class="support" id="ask">
     <div class="support-head">
       <div class="who">خدمة عملاء نورا</div>
-      <div class="status">اسأل عن منتج أو طلبك، والرد من بيانات المتجر</div>
+      <div class="status">متاح الآن، والرد من بيانات المتجر مباشرة</div>
     </div>
     <div id="log" aria-live="polite"></div>
     <div class="faq">
@@ -223,80 +216,6 @@ document.getElementById('rows').innerHTML = PRODUCTS.map(p => `
     <td>${stockHtml(p)}</td>
     <td><button class="ask-btn" type="button" data-ask="${esc(p.name)}">اسأل عنه</button></td>
   </tr>`).join('');
-
-// TensorPass site key. Create one at https://plan.tensorpass.app/sites
-// (sign in, add this domain) and paste the tpk_... value here. Without it
-// the chat still works for visitors with AI Wallet or an OpenRouter sign-in;
-// the key adds the free answers and the TensorPass plan sign-in.
-const TENSORPASS_SITE_KEY = '';
-
-// Where server.mjs runs in production, so the static copy of this page can
-// still talk to the real MCP endpoint. Same-origin when served by the server.
-const MCP_URL = location.hostname.endsWith('.github.io') || location.protocol === 'file:'
-  ? 'https://tensorpass-demo.srv1387868.hstgr.cloud/api/mcp'
-  : '/api/mcp';
-
-// The same four tools server.mjs exposes over MCP, over the catalogue on
-// this page. Used only if the MCP server does not answer, so the chat
-// never sits there broken.
-const storeTools = {
-  async listTools() {
-    return [
-      { name: 'search_products', description: 'Search the store catalogue. Returns price in EGP, stock and description. Always use before quoting any price.', inputSchema: { type: 'object', properties: { query: { type: 'string' }, limit: { type: 'integer' } } } },
-      { name: 'check_stock', description: 'Check stock and current price for one product by Arabic name.', inputSchema: { type: 'object', properties: { name: { type: 'string' } } } },
-      { name: 'delivery_cod_info', description: 'Delivery zones, fees, times, free-shipping threshold and cash-on-delivery availability.', inputSchema: { type: 'object', properties: {} } },
-      { name: 'order_status', description: 'Look up an order by its number: status, total, payment method, items.', inputSchema: { type: 'object', properties: { order_id: { type: 'string' } }, required: ['order_id'] } },
-    ];
-  },
-  async callTool(name, args = {}) {
-    if (name === 'delivery_cod_info') {
-      return JSON.stringify({ currency: 'EGP', cod_available: true, zones: DELIVERY.map(([zone, fee, days]) => ({ name: zone, fee, days })), free_shipping_over: 1000 });
-    }
-    if (name === 'order_status') {
-      const o = ORDERS[String(args.order_id)];
-      return JSON.stringify(o ? { order: { id: args.order_id, ...o } } : { error: 'رقم الطلب غير موجود. جرّب 1042 أو 1043 في الديمو.' });
-    }
-    const words = String(args.query || args.name || '').split(/\s+/).filter(w => w.length > 2);
-    const hits = PRODUCTS.filter(p => !words.length || words.some(w => p.name.includes(w) || p.cat.includes(w)));
-    return JSON.stringify({ source: 'demo-catalogue', products: hits.slice(0, args.limit || 5).map(p => ({ name: p.name, price_egp: p.price, regular_price_egp: p.regular, in_stock: p.stock > 0, stock_quantity: p.stock, category: p.cat, description: p.desc })) });
-  },
-};
-
-async function mountAiConnect() {
-  const el = document.createElement('aiconnect-chat');
-  el.setAttribute('variant', 'inline');
-  el.setAttribute('locale', 'ar');
-  el.setAttribute('heading', 'خدمة عملاء نورا');
-  el.setAttribute('intro', 'أهلاً بيك. اسأل عن منتج أو الشحن أو طلبك.');
-  el.setAttribute('placeholder', 'اكتب سؤالك هنا');
-  el.setAttribute('credit', '');
-  el.setAttribute('system', 'You are the assistant of an Egyptian Arabic WooCommerce store. Always answer in Arabic (Egyptian dialect, friendly and short). Before quoting any price, stock, delivery fee or order status, call the store tools (search_products, check_stock, delivery_cod_info, order_status). Never invent prices or availability; if a tool returns nothing, say so plainly.');
-  el.setAttribute('suggestions', JSON.stringify(['عندكم زيت أرغان؟ بكام؟', 'فيه دفع عند الاستلام؟', 'حالة الطلب 1042؟']));
-  el.setAttribute('tool-labels', JSON.stringify({ search_products: 'بدوّر في المنتجات', check_stock: 'بشوف المخزون', delivery_cod_info: 'بشوف التوصيل والدفع', order_status: 'بشوف حالة الطلب' }));
-  if (TENSORPASS_SITE_KEY) el.setAttribute('site-key', TENSORPASS_SITE_KEY);
-
-  // Prefer the MCP server. If it does not answer, hand the element the
-  // in-page tools instead of leaving it pointing at a dead address.
-  let mcpUp = false;
-  try {
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 3500);
-    const health = MCP_URL.replace(/\/api\/mcp$/, '/healthz');
-    mcpUp = (await fetch(health, { signal: ctrl.signal })).ok;
-    clearTimeout(t);
-  } catch { mcpUp = false; }
-  if (mcpUp) el.setAttribute('mcp', MCP_URL);
-  else el.tools = storeTools;
-
-  document.getElementById('aiconnect-slot').appendChild(el);
-
-  const script = document.createElement('script');
-  script.src = 'https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js';
-  script.defer = true;
-  if (TENSORPASS_SITE_KEY) script.dataset.siteKey = TENSORPASS_SITE_KEY;
-  document.head.appendChild(script);
-}
-mountAiConnect();
 
 function answerFromCatalogue(q) {
   const orderNo = (q.match(/\d{3,}/) || [])[0];
@@ -388,7 +307,6 @@ async function ask(q) {
   } catch {
     stopThinking();
     addMsg(answerFromCatalogue(q), 'bot');
-    addMsg('الرد ده من بيانات المتجر مباشرة لأن خدمة الرد الآلي مش متاحة دلوقتي.', 'note');
   } finally {
     busy = false;
     sendBtn.disabled = false;
