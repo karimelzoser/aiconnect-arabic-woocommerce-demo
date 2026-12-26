@@ -39,7 +39,23 @@ async function ask(q) {
 createServer(async (req, res) => {
   const { pathname } = new URL(req.url || '/', 'http://localhost');
   try {
+    if (pathname === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain', 'access-control-allow-origin': '*' }).end('ok'); return; }
+    // TensorPass checks this file to list the site in Explore. Set
+    // TENSORPASS_SITE_KEY in the environment once the key exists.
+    if (pathname === '/.well-known/tensorpass-site.txt') {
+      const key = process.env.TENSORPASS_SITE_KEY;
+      if (!key) { res.writeHead(404).end('no site key configured'); return; }
+      res.writeHead(200, { 'content-type': 'text/plain' }).end(`tensorpass-key=${key}\n`); return;
+    }
     if (pathname === '/api/mcp') {
+      // The static copy of the page (GitHub Pages) calls this endpoint
+      // cross-origin, so answer preflights and allow any origin. The
+      // tools only read the catalogue; nothing here writes.
+      res.setHeader('access-control-allow-origin', '*');
+      res.setHeader('access-control-allow-headers', 'content-type, accept, mcp-session-id, mcp-protocol-version');
+      res.setHeader('access-control-allow-methods', 'GET, POST, DELETE, OPTIONS');
+      res.setHeader('access-control-expose-headers', 'mcp-session-id');
+      if (req.method === 'OPTIONS') { res.writeHead(204).end(); return; }
       const server = mcpServer(); const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
       res.on('close', () => { void transport.close(); void server.close(); });
       await server.connect(transport); await transport.handleRequest(req, res); return;
@@ -64,4 +80,4 @@ createServer(async (req, res) => {
     const page = await readFile(new URL('./index.html', import.meta.url));
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(page);
   } catch (e) { console.error(e); res.writeHead(500).end(String(e)); }
-}).listen(PORT, () => console.log(`Arabic store demo on http://localhost:${PORT}`));
+}).listen(PORT, '0.0.0.0', () => console.log(`Arabic store demo on http://localhost:${PORT}`));

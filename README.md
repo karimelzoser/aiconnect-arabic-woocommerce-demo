@@ -1,66 +1,87 @@
-# Arabic RTL WooCommerce store on AI Connect
+# Arabic store chat on AI Connect
 
-**Try it live:** https://karimelzoser.github.io/aiconnect-arabic-woocommerce-demo/
+A small Egyptian storefront, right to left, where the customer service chat
+is the AI Connect element from TensorPass and the answers come from the
+store's own data. Ask «عندكم زيت أرغان؟ بكام؟» and the model has to call
+`search_products` before it can quote a price. Same for stock, delivery
+fees, cash on delivery, and order status. Nothing is answered from the
+model's memory.
 
-An Egyptian Arabic storefront (RTL) where customers ask about products, stock,
-delivery and cash on delivery, or their order — and the answers come from the
-store's own data. Ask «عندكم زيت أرغان؟ بكام؟» and watch the assistant think:
-it searches the catalogue, checks the price and stock, then replies in
-Egyptian Arabic. Prices are read from the store tools every time, never made up.
+Try it:
 
-This is the kind of merchant integration I build in production: Arabic commerce
-on WooCommerce/Shopify, with WhatsApp, CRM and COD flows around it.
+- Live, with the MCP server behind it:
+  https://tensorpass-demo.srv1387868.hstgr.cloud
+- Static copy on GitHub Pages:
+  https://karimelzoser.github.io/aiconnect-arabic-woocommerce-demo/
 
-## How it works
+The page is in Egyptian Arabic because that is what my clients' customers
+actually type. The chat element runs with `locale="ar"`, Arabic heading,
+suggestions and tool labels («بدوّر في المنتجات» while it searches, and so
+on). The system prompt tells the model to answer in Egyptian dialect and
+to call a tool before quoting any number.
 
-- `index.html` — the storefront and chat. Questions go to the store agent
-  (below); while it works, the chat shows what it is doing — thinking,
-  searching the products, checking price and stock. The page also carries the
-  AI Connect chat element (`@tensorpass/aiconnect-elements`) with an Arabic
-  prompt, Arabic suggestions and Arabic tool labels, shown when the page is
-  served by `server.mjs`.
-- `n8n-workflow.json` — the store agent: a webhook, a request guard, and a
-  model with the four store tools (`search_products`, `check_stock`,
-  `delivery_cod_info`, `order_status`). The OpenAI credential lives in n8n,
-  on the server — the browser never sees a key. The guard only accepts calls
-  from the live page, caps question length, and rate-limits per visitor, so
-  the public endpoint cannot drain the model budget. The live page calls this
-  workflow; `server.mjs` can too, via `N8N_WEBHOOK_URL`.
-- `server.mjs` — serves the page and exposes the same store as MCP tools at
-  `/api/mcp`, which is what the AI Connect element talks to.
-- `store.mjs` — catalogue, orders, delivery zones and the tool handlers.
+## How it is put together
 
-## Run it locally
+`index.html` is the whole storefront. It mounts `<aiconnect-chat
+variant="inline">` and points it at the MCP endpoint. Before mounting, it
+pings `/healthz`; if the server does not answer, it hands the element the
+same four tools in the page instead, over the catalogue already loaded
+there. That fallback exists because the GitHub Pages copy is static and I
+did not want a reviewer staring at a chat that fails every question if my
+server is down. The sidebar chat is a separate thing: it posts to an n8n
+workflow that holds the model key and calls the same tools there. It is
+there so the page still answers for a visitor who has no AI account to
+connect.
+
+`server.mjs` serves the page and the MCP endpoint at `/api/mcp`
+(streamable HTTP, stateless). The tools are read-only and say so with
+`readOnlyHint`. CORS is open on that endpoint because the static copy
+calls it cross-origin; there is nothing to write to, so that is fine here,
+but I would not do it with tools that change data.
+
+`store.mjs` holds the catalogue, two sample orders and the delivery
+policy, in the shape the WooCommerce REST API returns. The data is made
+up. Point `WOO_URL`, `WOO_KEY` and `WOO_SECRET` at a real store and the
+same tools read from it instead; every tool result says where its data
+came from (`woocommerce-live` or `demo-catalogue`) so the model, and
+anyone reading the trace, can tell.
+
+`n8n-workflow.json` is the sidebar agent: a webhook, a small guard
+(origin check, length cap, rate limit), and a model with the four tools.
+The webhook path in the file is a placeholder. The real one lives in my
+n8n and in the page, and rotating it is how I would cut off abuse.
+
+## Run it
 
 ```bash
 npm install
-npm start   # http://localhost:7108
-npm test    # Arabic answers + MCP tools/list and tools/call
+npm start        # http://localhost:7108
+npm test         # Arabic answers, then MCP initialize / tools/list / tools/call
 ```
 
-## Using a real store
+There is a Dockerfile too. Production is one small container behind
+Traefik on my VPS, nothing fancy.
 
-The catalogue here is sample data in the WooCommerce REST shape. To read a
-live store instead:
+## Site key
 
-```bash
-WOO_URL=https://your-store.example WOO_KEY=ck_... WOO_SECRET=cs_... npm start
-```
+The page has a `TENSORPASS_SITE_KEY` constant near the top of the script,
+currently empty. I have not created a key yet; that needs a TensorPass
+sign-in, which I still have to do myself. Without a key the chat works
+for a visitor with AI Wallet or an OpenRouter sign-in. With one, the free
+answers and the TensorPass plan sign-in turn on, and the server answers
+`/.well-known/tensorpass-site.txt` from the `TENSORPASS_SITE_KEY`
+environment variable so the site can be listed in Explore.
 
-Tool responses say where the data came from (`woocommerce-live` or
-`demo-catalogue`).
+## What is not done
 
-## Notes
+I do not have the AI Wallet extension installed, so I have not tested the
+wallet path end to end. What I have tested: the element renders in Arabic
+RTL, the MCP endpoint answers `initialize`, `tools/list` and
+`tools/call`, and the sidebar agent answers from the tools. The catalogue
+is five products and the orders are invented, so this proves the wiring,
+not a real store. Prices in the page and in `store.mjs` are duplicated by
+hand, which will drift if I edit one and forget the other; for a real
+client the page would read the catalogue from the store API instead.
 
-- I don't have the AI Wallet extension, so the wallet side of AI Connect
-  isn't tested yet. The element is on the page and wired to `/api/mcp` for
-  when the server is running; the live chat above answers through the n8n
-  agent and the same store tools.
-- Delivery fees and COD terms are sample store policy, returned by the tool
-  the way a real store's shipping settings would be.
-- The agent endpoint is public by design (it is a demo). It is guarded by
-  origin, question length and rate limits; rotating the webhook path in n8n
-  and in `index.html` cuts off any abuse immediately.
-
-Karim Ahmed Mabrouk — automation & systems engineer (n8n, CRM, WhatsApp,
-WooCommerce), Cairo.
+Karim Ahmed Mabrouk, Cairo. I build automation for stores and clinics:
+n8n workflows, CRM, WhatsApp and WooCommerce integrations.

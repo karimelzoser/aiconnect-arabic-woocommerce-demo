@@ -47,9 +47,9 @@ export async function orderStatus({ order_id } = {}) {
   return o ? { source: 'demo-catalogue', order: o } : { source: 'demo-catalogue', error: 'رقم الطلب غير موجود. جرّب 1042 أو 1043 في الديمو.' };
 }
 export const TOOLS = [
-  { name: 'search_products', description: 'Search the store catalogue. Returns live price (EGP), stock and description. Always use before quoting any price.', inputSchema: { type: 'object', properties: { query: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 10 } } } },
-  { name: 'check_stock', description: 'Check stock and current price for one product by id or Arabic name.', inputSchema: { type: 'object', properties: { product_id: { type: 'integer' }, name: { type: 'string' } } } },
-  { name: 'delivery_cod_info', description: 'Delivery zones, fees, times, free-shipping threshold and cash-on-delivery availability.', inputSchema: { type: 'object', properties: {} } },
-  { name: 'order_status', description: 'Look up an order by its number: status, total, payment method, items.', inputSchema: { type: 'object', properties: { order_id: { type: 'string' } }, required: ['order_id'] } },
+  { name: 'search_products', title: 'Search products', annotations: { readOnlyHint: true }, description: 'Search the store catalogue. Returns live price (EGP), stock and description. Always use before quoting any price.', inputSchema: { type: 'object', properties: { query: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 10 } } } },
+  { name: 'check_stock', title: 'Check stock', annotations: { readOnlyHint: true }, description: 'Check stock and current price for one product by id or Arabic name.', inputSchema: { type: 'object', properties: { product_id: { type: 'integer' }, name: { type: 'string' } } } },
+  { name: 'delivery_cod_info', title: 'Delivery and COD', annotations: { readOnlyHint: true }, description: 'Delivery zones, fees, times, free-shipping threshold and cash-on-delivery availability.', inputSchema: { type: 'object', properties: {} } },
+  { name: 'order_status', title: 'Order status', annotations: { readOnlyHint: true }, description: 'Look up an order by its number: status, total, payment method, items.', inputSchema: { type: 'object', properties: { order_id: { type: 'string' } }, required: ['order_id'] } },
 ];
 export const HANDLERS = { search_products: searchProducts, check_stock: checkStock, delivery_cod_info: deliveryInfo, order_status: orderStatus };
