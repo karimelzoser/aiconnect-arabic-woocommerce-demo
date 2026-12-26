@@ -441,7 +441,7 @@ function renderDrawer(){
       <div class="tick"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
       <h3>شكراً، طلبك وصلنا</h3>
       <p>رقم الطلب <span class="orderno">${lastOrder.no}</span></p>
-      <p>الإجمالي: <b>${money(lastOrder.total)}</b></p>
+      <p>الإجمالي: <b>${money(lastOrder.total)}</b> — ${esc(ORDERS[lastOrder.no].payment)}</p>${ORDERS[lastOrder.no].payment.includes('أونلاين')?'<p>خطوة الدفع الآمنة تظهر هنا عند تفعيل بوابة الدفع على المتجر.</p>':''}
       <p>هنأكد الطلب معاك قبل الشحن، والتوصيل ${esc(lastOrder.zone.days)}.</p>
       <p>تقدر تسأل خدمة العملاء عن حالة طلبك برقمه في أي وقت.</p>
     </div>`;
