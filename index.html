@@ -567,19 +567,22 @@ function addMsg(text, cls){
   return div;
 }
 function showThinking(q){
-  const tools = /طلب|اوردر|order/i.test(q) ? ['حالة الطلب']
-    : /توصيل|شحن|استلام|كاش|delivery|cod/i.test(q) ? ['التوصيل والدفع عند الاستلام']
-    : ['البحث في المنتجات', 'السعر والمخزون'];
+  const greeting = /^\s*(hi|hello|hey|سلام|السلام عليكم|اهلا|أهلا|أهلاً|صباح الخير|مساء الخير|ازيك|عامل ايه|عامل إيه)[\s!.؟?]*$/i.test(q);
+  const order = /طلب|اوردر|order/i.test(q);
+  const delivery = /توصيل|شحن|استلام|كاش|delivery|cod/i.test(q);
+  const product = !greeting && !order && !delivery && /أرغان|ارغان|هيالورونيك|مرطب|فيتامين|سيروم|شامبو|ماسك|طين|منتج|عندكم|بكام|سعر|متوفر|مخزون|خصم|عرض/i.test(q);
+  const plan = greeting ? { first:'لحظة واحدة…', steps:[[4000,'بجهّز الرد…',null]] }
+    : order ? { first:'لحظة، براجع طلبك…', steps:[[2200,'بشوف حالة الطلب…','حالة الطلب'],[7000,'بجهّز الرد…',null]] }
+    : delivery ? { first:'لحظة، براجع الشحن والدفع…', steps:[[2200,'بشوف التوصيل والدفع عند الاستلام…','التوصيل والدفع عند الاستلام'],[7000,'بجهّز الرد…',null]] }
+    : product ? { first:'لحظة، بشوف لك…', steps:[[2200,'بدوّر في منتجات المتجر…','البحث في المنتجات'],[5500,'براجع السعر والمخزون…','السعر والمخزون'],[11000,'بجهّز الرد…',null]] }
+    : { first:'لحظة واحدة…', steps:[[4000,'بجهّز الرد…',null]] };
   const div = document.createElement('div');
   div.className = 'msg bot';
-  div.innerHTML = `<span class="thinking">لحظة، بشوف لك…</span><div class="toolrow"></div>`;
+  div.innerHTML = `<span class="thinking"></span><div class="toolrow"></div>`;
+  div.querySelector('.thinking').textContent = plan.first;
   log.appendChild(div); log.scrollTop = log.scrollHeight;
   const label = div.querySelector('.thinking'), row = div.querySelector('.toolrow');
-  const steps = [
-    [2200, 'بدوّر في منتجات المتجر…', tools[0]],
-    [5500, 'براجع السعر والمخزون…', tools[1]],
-    [11000, 'بجهّز الرد…', null],
-  ];
+  const steps = plan.steps;
   const timers = steps.map(([at, text, chip]) => setTimeout(() => {
     label.textContent = text;
     if (chip){ const c = document.createElement('span'); c.className = 'toolchip'; c.textContent = chip; row.appendChild(c); }
