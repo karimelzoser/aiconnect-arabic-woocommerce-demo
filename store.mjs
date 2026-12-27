@@ -31,7 +31,11 @@ async function woo(path) {
 const clean = p => ({ id: p.id, name: p.name, price_egp: Number(p.price), regular_price_egp: Number(p.regular_price || p.price), in_stock: p.stock_status === 'instock', stock_quantity: p.stock_quantity ?? null, categories: (p.categories || []).map(c => c.name || c), description: (p.short_description || '').replace(/<[^>]+>/g, '') });
 export async function searchProducts({ query = '', limit = 5 } = {}) {
   const live = await woo(`products?search=${encodeURIComponent(query)}&per_page=${limit}`).catch(() => null);
-  const all = live ?? DEMO_PRODUCTS.filter(p => !query || p.name.includes(query) || p.categories.join(' ').includes(query) || query.split(/\s+/).some(w => w.length > 2 && p.name.includes(w)));
+  // Everyday words customers use for a need, mapped to the catalogue.
+  const synonyms = [[/ترطيب|مرطب|بشرة جافة|هيالورونيك/, 'هيالورونيك'], [/شعر جاف|شعر تالف|صبغة|أرغان|ارغان/, 'أرغان'], [/تفتيح|نضارة|فيتامين/, 'فيتامين'], [/كيراتين|بروتين|سلفات|شامبو/, 'شامبو'], [/مسام|طين|ماسك/, 'طين']];
+  for (const [re, word] of synonyms) if (re.test(query)) { query = word; break; }
+  const general = !query || /المنتجات|المتاحة|المتاح|كتالوج|قائمة|كل المنتجات|products|all/i.test(query);
+  const all = live ?? (general ? DEMO_PRODUCTS : DEMO_PRODUCTS.filter(p => p.name.includes(query) || p.categories.join(' ').includes(query) || query.split(/\s+/).some(w => w.length > 2 && p.name.includes(w))));
   return { source: live ? 'woocommerce-live' : 'demo-catalogue', products: all.slice(0, limit).map(clean) };
 }
 export async function checkStock({ product_id, name = '' } = {}) {

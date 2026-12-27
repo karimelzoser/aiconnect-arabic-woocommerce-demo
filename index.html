@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>متجر نورا للعناية الطبيعية</title>
 <meta name="description" content="منتجات عناية طبيعية من مصر. الدفع عند الاستلام، والشحن لكل المحافظات.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -166,10 +166,10 @@ table.zones td:last-child{text-align:end;font-weight:700;white-space:nowrap}
 .faq{display:flex;flex-wrap:nowrap;gap:6px;padding:8px 10px 0;background:#fff;overflow-x:auto;scrollbar-width:none}.faq::-webkit-scrollbar{display:none}
 .faq button{flex:none;white-space:nowrap;border:1px solid #cfe0d4;background:#eef4ef;color:var(--green2);border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:600}
 .faq button:disabled{opacity:.55;cursor:default}
-.askbar{display:flex;gap:8px;padding:14px;background:#fff}
-.askbar input{flex:1;min-width:0;padding:12px 14px;border:1px solid #cfccc0;border-radius:999px;font:inherit;font-size:15px;color:var(--ink)}
+.askbar{display:flex;gap:8px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);position:relative;z-index:2;flex:none}
+.askbar input{flex:1 1 auto;min-width:0;width:auto;padding:12px 14px;border:1px solid #cfccc0;border-radius:999px;font:inherit;font-size:16px;color:var(--ink);background:#fff}
 .askbar input:focus{outline:2px solid var(--green);border-color:transparent}
-.send{flex:none;border:0;border-radius:999px;background:var(--green);color:#fff;padding:12px 22px;font-size:15px;font-weight:700}
+.send{flex:none;border:0;border-radius:999px;background:var(--green);color:#fff;padding:12px 20px;font-size:15px;font-weight:700;white-space:nowrap}
 .send:disabled{background:#b9bcb2;cursor:default}
 @media(max-width:640px){.chat{bottom:0;inset-inline-start:0;width:100vw;height:92dvh;border-radius:16px 16px 0 0}.chatfab{bottom:16px;inset-inline-start:16px}}
 
@@ -181,7 +181,7 @@ table.zones td:last-child{text-align:end;font-weight:700;white-space:nowrap}
 .actionrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .actionbtn{border:1px solid var(--green);background:var(--green);color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;font-size:13.5px}
 .actionbtn.ghost{background:#fff;color:var(--green)}
-.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);background:var(--ink);color:#fff;border-radius:999px;padding:12px 24px;font-size:14.5px;font-weight:600;z-index:70;transition:transform .3s;max-width:92vw;text-align:center}
+.toast{position:fixed;top:76px;bottom:auto;left:50%;transform:translate(-50%,-16px);background:var(--ink);color:#fff;border-radius:999px;padding:12px 24px;font-size:14.5px;font-weight:600;z-index:70;transition:transform .3s;max-width:92vw;text-align:center}
 .toast.show{transform:translate(-50%,0)}
 
 footer{background:var(--ink);color:#cfd2ca;margin-top:20px}
@@ -207,7 +207,7 @@ footer p{font-size:14.5px;margin:0;max-width:26em}
 @keyframes loadslide{from{width:12%}to{width:92%}}
 .chat{transform:translateY(14px);opacity:0;transition:transform .35s ease,opacity .35s ease}
 .chat.open{transform:none;opacity:1}
-@media(max-width:640px){.chat{height:min(620px,68dvh)}}
+@media(max-width:640px){.chat{height:min(620px,100dvh);max-height:100dvh}}
 @media(prefers-reduced-motion:reduce){.loader-bar i{animation:none}.chat{transition:none}}
 .aiconnect-box{padding-block:48px 56px}
 aiconnect-chat{--aic-inline-height:520px;--aic-font:var(--font);display:block;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
@@ -337,8 +337,8 @@ aiconnect-chat{--aic-inline-height:520px;--aic-font:var(--font);display:block;bo
     <button type="button">حالة الطلب 1042؟</button>
     <button type="button">ضيف الأرغان وادفع أونلاين</button>
   </div>
-  <form class="askbar" id="ask-form">
-    <input id="q" placeholder="اكتب سؤالك هنا" autocomplete="off" aria-label="سؤالك لخدمة العملاء">
+  <form class="askbar" id="ask-form" autocomplete="off">
+    <input id="q" name="chat-question" type="text" inputmode="text" enterkeyhint="send" placeholder="اكتب سؤالك هنا" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" aria-label="سؤالك لخدمة العملاء">
     <button class="send" id="send" type="submit">ابعت</button>
   </form>
 </section>
@@ -598,12 +598,19 @@ function showThinking(q){
 }
 
 /* agent site actions */
-function findProduct(q){const t=q.toLowerCase();const keys=[['أرغان',101],['ارغان',101],['هيالورونيك',102],['مرطب',102],['فيتامين سي',103],['سيروم',103],['شامبو',104],['ماسك',105],['طين',105]];for(const [k,id] of keys)if(t.includes(k))return PRODUCTS.find(p=>p.id===id);return PRODUCTS.find(p=>t.includes(p.name.split(' ')[0]));}
+function findProduct(q){const t=q.toLowerCase();const keys=[['أرغان',101],['ارغان',101],['شعر جاف',101],['شعر تالف',101],['صبغة',101],['هيالورونيك',102],['مرطب',102],['ترطيب',102],['فيتامين سي',103],['سيروم',103],['تفتيح',103],['شامبو',104],['كيراتين',104],['ماسك',105],['طين',105],['مسام',105]];for(const [k,id] of keys)if(t.includes(k))return PRODUCTS.find(p=>p.id===id);return PRODUCTS.find(p=>t.includes(p.name.split(' ')[0]));}
 function showProduct(p){if(!p)return;activeCat='الكل';query='';document.getElementById('search').value='';renderCats();renderGrid();const el=document.getElementById('product-'+p.id);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('highlight');setTimeout(()=>el.classList.remove('highlight'),3500);} }
 function addToCart(p,qty=1){if(!p||p.stock===0)return false;cart.set(p.id,Math.min(p.stock,(cart.get(p.id)||0)+qty));document.getElementById('cart-count').textContent=cartQty();toast(`اتضاف «${p.name}» للسلة`);return true;}
 function goCheckout(online){window.__pay=online?'online':'cod';view='checkout';closeChat();openDrawer();setTimeout(()=>document.querySelector('input[name=pay]:checked')?.scrollIntoView({block:'center'}),350);}
 function actionButtons(p){const d=document.createElement('div');d.className='msg bot';d.innerHTML='تحب أكمل لك إيه؟<div class="actionrow"></div>';const r=d.querySelector('.actionrow');const mk=(t,fn,g)=>{const b=document.createElement('button');b.className='actionbtn'+(g?' ghost':'');b.textContent=t;b.onclick=fn;r.appendChild(b);};if(p&&p.stock>0){mk('شوف المنتج',()=>{closeChat();showProduct(p);});mk('ضيفه للسلة',()=>{addToCart(p);addMsg(`تمام، ضفت «${p.name}» للسلة. تحب تكمل الدفع؟`,'bot');actionButtons(null);});}mk('افتح السلة',()=>{view='cart';openDrawer();},1);mk('الدفع أونلاين',()=>goCheckout(true));mk('الدفع عند الاستلام',()=>goCheckout(false),1);log.appendChild(d);log.scrollTop=log.scrollHeight;}
-function handleIntent(q){const p=findProduct(q);const wantsAdd=/ضيف|اضف|أضف|حط|add/i.test(q);const wantsShow=/شوف|وريني|اعرض|show|عندكم|بكام|سعر|متوفر/i.test(q);const online=/أونلاين|اونلاين|online|كارت|instapay|إنستاباي/i.test(q);const checkout=/checkout|ادفع|دفع|أكمل الطلب|اكمل الطلب|إتمام/i.test(q);if(p&&wantsAdd&&addToCart(p)){setTimeout(()=>{if(checkout)goCheckout(online);else actionButtons(null);},600);return p;}if(checkout&&cartQty()>0){setTimeout(()=>goCheckout(online),600);return p;}if(p&&wantsShow){setTimeout(()=>showProduct(p),900);}return p;}
+function handleIntent(q){const p=findProduct(q);const wantsAdd=/ضيف|اضف|أضف|حط|add/i.test(q);const wantsShow=/شوف|وريني|اعرض|show/i.test(q);const online=/أونلاين|اونلاين|online|كارت|instapay|إنستاباي/i.test(q);
+// Only an explicit "let me pay / complete the order" opens checkout.
+// Asking about shipping or cash on delivery must never hijack the chat.
+const checkout=/checkout|ادفع دلوقتي|عايز ادفع|أكمل الطلب|اكمل الطلب|إتمام الشراء|اتمام الشراء|خلص الطلب/i.test(q);
+if(p&&wantsAdd&&addToCart(p)){setTimeout(()=>{if(checkout)goCheckout(online);else actionButtons(null);},600);return p;}
+if(checkout&&cartQty()>0){setTimeout(()=>goCheckout(online),600);return p;}
+if(p&&wantsShow){setTimeout(()=>showProduct(p),900);}
+return p;}
 
 // Answers come from the store data on this page if a network route is
 // down, so the visitor never sees a connection error instead of a reply.
@@ -623,8 +630,8 @@ function localAnswer(q){
   if (p) return p.stock===0
     ? `${p.name} غير متوفر حالياً، سعره ${money(p.price)}. أول ما يرجع هنعلن عنه هنا، وتحب أرشح لك بديل قريب؟`
     : `${p.name}: ${money(p.price)}${p.regular>p.price?` بدل ${money(p.regular)}`:''}، ومتوفر ${p.stock} قطعة. ${p.desc}`;
-  if (/منتج|عندكم|بكام|سعر|متوفر|شعر|بشرة/i.test(t))
-    return 'عندنا زيت أرغان طبيعي، كريم مرطب بالهيالورونيك، سيروم فيتامين سي، شامبو خالي من السلفات، وماسك طين مغربي. اسألني عن أي واحد بالاسم وأقولك سعره والمخزون.';
+  if (/المنتجات|منتجاتكم|عندكم ايه|عندكم إيه|ايه المتاح|إيه المتاح|المتاح|كتالوج|قائمة|منتج|عندكم|بكام|سعر|متوفر|شعر|بشرة/i.test(t))
+    return 'المنتجات المتاحة:\n' + PRODUCTS.map(x => `- ${x.name}: ${money(x.price)}${x.regular>x.price?` بدل ${money(x.regular)}`:''} - ${x.stock>0?`متوفر (${x.stock} قطعة)`:'غير متوفر حالياً'}`).join('\n') + '\nتحب تعرف تفاصيل أي منتج فيهم؟';
   return 'أقدر أساعدك في منتجات المتجر والشحن والدفع وحالة الطلب. اسألني مثلاً: زيت أرغان بكام؟';
 }
 const ASK_URL = location.hostname.endsWith('.github.io') || location.protocol === 'file:'
@@ -648,11 +655,26 @@ async function ask(q){
   if (!answer) try { answer=String((await postJson(ASK_URL,q,12000)).answer||'').trim(); } catch {}
   if (!answer) answer=localAnswer(q);
   stopThinking(); addMsg(answer, 'bot');
-  const p=handleIntent(q); if(p||/سلة|دفع|checkout/i.test(q)) setTimeout(()=>actionButtons(p),400);
+  const p=handleIntent(q);
+  // Action buttons only after a product answer or an explicit cart ask,
+  // not after shipping, order, greeting or off-topic replies.
+  const productAsk = p && /بكام|سعر|متوفر|عندكم|شوف|وريني|ضيف|اضف|أضف/i.test(q);
+  if(productAsk || /افتح السلة|شوف السلة|سلتي/i.test(q)) setTimeout(()=>actionButtons(p),400);
   busy = false; sendBtn.disabled = false;
   document.querySelectorAll('.faq button').forEach(c => c.disabled = false);
 }
 addMsg('أهلاً بيك في متجر نورا. اسألني عن أي منتج أو عن الشحن والدفع عند الاستلام، أو عن حالة طلبك.', 'bot');
+// Keep the input bar above the phone keyboard: size the chat to the
+// visual viewport while it is open on small screens.
+if (window.visualViewport) {
+  const fitChat = () => {
+    if (matchMedia('(max-width:640px)').matches)
+      chatEl.style.height = Math.min(620, visualViewport.height) + 'px';
+    else chatEl.style.height = '';
+  };
+  visualViewport.addEventListener('resize', fitChat);
+  fitChat();
+}
 document.getElementById('ask-form').addEventListener('submit', e => {
   e.preventDefault();
   const input = document.getElementById('q'), q = input.value.trim();
@@ -707,8 +729,10 @@ const storeTools = {
       const o = ORDERS[String(args.order_id)];
       return JSON.stringify(o ? { order: { id: args.order_id, ...o } } : { error: 'رقم الطلب غير موجود. جرّب 1042 أو 1043 في الديمو.' });
     }
-    const words = String(args.query || args.name || '').split(/\s+/).filter(w => w.length > 2);
-    const hits = PRODUCTS.filter(p => !words.length || words.some(w => p.name.includes(w) || p.cat.includes(w)));
+    const rawQ = String(args.query || args.name || '');
+    const words = rawQ.split(/\s+/).filter(w => w.length > 2);
+    const general = !words.length || /المنتجات|المتاحة|المتاح|كتالوج|قائمة|products|all/i.test(rawQ);
+    const hits = general ? PRODUCTS : PRODUCTS.filter(p => words.some(w => p.name.includes(w) || p.cat.includes(w)));
     return JSON.stringify({ source: 'demo-catalogue', products: hits.slice(0, args.limit || 5).map(p => ({ name: p.name, price_egp: p.price, regular_price_egp: p.regular, in_stock: p.stock > 0, stock_quantity: p.stock, category: p.cat, description: p.desc })) });
   },
 };
@@ -722,7 +746,7 @@ async function mountAiConnect() {
   el.setAttribute('placeholder', 'اكتب سؤالك هنا');
   el.setAttribute('credit', '');
   el.setAttribute('site-key', TENSORPASS_SITE_KEY);
-  el.setAttribute('system', 'You are the assistant of an Egyptian Arabic WooCommerce store. Always answer in Arabic (Egyptian dialect, friendly and short). Before quoting any price, stock, delivery fee or order status, call the store tools (search_products, check_stock, delivery_cod_info, order_status). Never invent prices or availability; if a tool returns nothing, say so plainly.');
+  el.setAttribute('system', 'You are the assistant of an Egyptian Arabic WooCommerce store. Always answer in Arabic (Egyptian dialect, friendly and short). Before quoting any price, stock, delivery fee or order status, call the store tools (search_products, check_stock, delivery_cod_info, order_status). Never invent prices or availability. A general question about what products are available must call search_products with an empty query and reply with the full list, each product with its price and availability; never answer a general products question with not found. Only a named product the tool does not return is not found.');
   el.setAttribute('suggestions', JSON.stringify(['زيت أرغان بكام؟', 'الدفع عند الاستلام؟', 'حالة الطلب 1042؟']));
   el.setAttribute('tool-labels', JSON.stringify({ search_products: 'بدوّر في المنتجات', check_stock: 'بشوف المخزون', delivery_cod_info: 'بشوف التوصيل والدفع', order_status: 'بشوف حالة الطلب' }));
 

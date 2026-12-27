@@ -34,10 +34,22 @@ async function ask(q) {
     const d = await HANDLERS.delivery_cod_info();
     return { tool: 'delivery_cod_info', data: d, answer: `${d.cod_note} الشحن: ${d.zones.map(z => `${z.name} ${z.fee} جنيه - ${z.days}`).join('، ')}. الشحن مجاني للطلبات فوق ${d.free_shipping_over} جنيه.` };
   }
-  const r = await HANDLERS.search_products({ query: text.replace(/عندكم|فيه|سعر|بكام|متوفر|؟|\?/g, '').trim(), limit: 5 });
-  if (!r.products.length) return { tool: 'search_products', data: r, answer: /منتج|عندكم|بكام|سعر|متوفر|شعر|بشرة/.test(text)
-    ? 'مش لاقي المنتج ده في المتجر. عندنا زيت أرغان، كريم هيالورونيك، سيروم فيتامين سي، شامبو خالي من السلفات، وماسك طين مغربي.'
-    : 'أقدر أساعدك في منتجات المتجر والشحن والدفع وحالة الطلب. اسألني مثلاً: زيت أرغان بكام؟' };
+  // A general "what do you have" question gets the full list with prices,
+  // never a not-found answer. Only a named product can be not found.
+  const listAll = async () => {
+    const all = await HANDLERS.search_products({ query: '', limit: 10 });
+    return { tool: 'search_products', data: all, answer: 'المنتجات المتاحة:\n' + all.products.map(x => `- ${x.name}: ${x.price_egp} جنيه${x.regular_price_egp > x.price_egp ? ` بدل ${x.regular_price_egp}` : ''} - ${x.in_stock ? `متوفر${x.stock_quantity != null ? ` (${x.stock_quantity} قطعة)` : ''}` : 'غير متوفر حالياً'}`).join('\n') + '\nتحب تعرف تفاصيل أي منتج فيهم؟' };
+  };
+  if (/المنتجات|منتجاتكم|عندكم ايه|عندكم إيه|ايه المتاح|إيه المتاح|المتاح|كتالوج|قائمة|كل حاجة|بيعوا ايه|بتبيعوا/.test(text) && !/أرغان|ارغان|هيالورونيك|مرطب|فيتامين|سيروم|شامبو|ماسك|طين/.test(text))
+    return listAll();
+  const r = await HANDLERS.search_products({ query: text.replace(/عندكم|فيه|سعر|بكام|متوفر|المنتجات|المتاحة|ايه|إيه|؟|\?/g, '').trim(), limit: 5 });
+  if (!r.products.length) {
+    if (/منتج|عندكم|بكام|سعر|متوفر|شعر|بشرة/.test(text)) {
+      const all = await listAll();
+      return { ...all, answer: 'المنتج ده مش موجود عندنا حالياً.\n' + all.answer };
+    }
+    return { tool: 'search_products', data: r, answer: 'أقدر أساعدك في منتجات المتجر والشحن والدفع وحالة الطلب. اسألني مثلاً: زيت أرغان بكام؟' };
+  }
   return { tool: 'search_products', data: r, answer: r.products.map(p => `${p.name}: ${p.price_egp} جنيه${p.regular_price_egp > p.price_egp ? ` بدل ${p.regular_price_egp}` : ''} - ${p.in_stock ? `متوفر${p.stock_quantity != null ? ` - ${p.stock_quantity} قطعة` : ''}` : 'غير متوفر حالياً'}.`).join('\n') };
 }
 createServer(async (req, res) => {
