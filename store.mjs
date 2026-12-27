@@ -2,22 +2,22 @@
 // The sample data follows the WooCommerce REST shape. Set WOO_URL (and
 // WOO_KEY / WOO_SECRET) to read a live store instead.
 export const DEMO_PRODUCTS = [
-  { id: 101, name: 'زيت أرغان طبيعي 100 مل', slug: 'argan-oil-100', price: '349', regular_price: '420', stock_status: 'instock', stock_quantity: 24, categories: ['العناية بالشعر'], short_description: 'زيت أرغان مغربي للشعر الجاف والتالف.' },
-  { id: 102, name: 'كريم مرطب بالهيالورونيك 50 مل', slug: 'ha-cream-50', price: '279', regular_price: '279', stock_status: 'instock', stock_quantity: 8, categories: ['العناية بالبشرة'], short_description: 'ترطيب يومي للبشرة الجافة والحساسة.' },
-  { id: 103, name: 'سيروم فيتامين سي 30 مل', slug: 'vitc-serum-30', price: '399', regular_price: '450', stock_status: 'outofstock', stock_quantity: 0, categories: ['العناية بالبشرة'], short_description: 'سيروم تفتيح ونضارة.' },
-  { id: 104, name: 'شامبو خالي من السلفات 400 مل', slug: 'shampoo-400', price: '189', regular_price: '220', stock_status: 'instock', stock_quantity: 41, categories: ['العناية بالشعر'], short_description: 'مناسب للشعر المعالج بالبروتين والكيراتين.' },
-  { id: 105, name: 'ماسك طين مغربي 200 جم', slug: 'clay-mask-200', price: '159', regular_price: '159', stock_status: 'instock', stock_quantity: 3, categories: ['العناية بالبشرة'], short_description: 'تنظيف عميق للمسام.' },
+  { id: 101, en:'Natural argan oil 100 ml', franco:'Zeit argan tabi3y 100 ml', descEn:'Moroccan argan oil for dry, damaged hair.', descFranco:'Zeit argan maghreby lel sha3r elgaff weltalef.', name: 'زيت أرغان طبيعي 100 مل', slug: 'argan-oil-100', price: '349', regular_price: '420', stock_status: 'instock', stock_quantity: 24, categories: ['العناية بالشعر'], short_description: 'زيت أرغان مغربي للشعر الجاف والتالف.' },
+  { id: 102, en:'Hyaluronic moisturizing cream 50 ml', franco:'Cream moratteb bel hyaluronic 50 ml', descEn:'Daily hydration for dry, sensitive skin.', descFranco:'Tarteeb yawmy lel bashra elgaffa wel 7assasa.', name: 'كريم مرطب بالهيالورونيك 50 مل', slug: 'ha-cream-50', price: '279', regular_price: '279', stock_status: 'instock', stock_quantity: 8, categories: ['العناية بالبشرة'], short_description: 'ترطيب يومي للبشرة الجافة والحساسة.' },
+  { id: 103, en:'Vitamin C serum 30 ml', franco:'Serum vitamin C 30 ml', descEn:'Brightening and glow serum.', descFranco:'Serum taftee7 w nadara.', name: 'سيروم فيتامين سي 30 مل', slug: 'vitc-serum-30', price: '399', regular_price: '450', stock_status: 'outofstock', stock_quantity: 0, categories: ['العناية بالبشرة'], short_description: 'سيروم تفتيح ونضارة.' },
+  { id: 104, en:'Sulfate-free shampoo 400 ml', franco:'Shampoo khaly men elsulfate 400 ml', descEn:'Made for protein and keratin treated hair.', descFranco:'Monaaseb lel sha3r elmo3alag bel protein wel keratin.', name: 'شامبو خالي من السلفات 400 مل', slug: 'shampoo-400', price: '189', regular_price: '220', stock_status: 'instock', stock_quantity: 41, categories: ['العناية بالشعر'], short_description: 'مناسب للشعر المعالج بالبروتين والكيراتين.' },
+  { id: 105, en:'Moroccan clay mask 200 g', franco:'Mask teen maghreby 200 g', descEn:'Deep pore cleansing mask.', descFranco:'Tanzeef 3ameeq lel masam.', name: 'ماسك طين مغربي 200 جم', slug: 'clay-mask-200', price: '159', regular_price: '159', stock_status: 'instock', stock_quantity: 3, categories: ['العناية بالبشرة'], short_description: 'تنظيف عميق للمسام.' },
 ];
 export const DEMO_ORDERS = {
-  '1042': { id: 1042, status: 'processing', status_ar: 'قيد التجهيز', total: '628', currency: 'EGP', payment_method_title: 'الدفع عند الاستلام', date_created: '2026-12-14T10:30:00', line_items: [{ name: 'زيت أرغان طبيعي 100 مل', quantity: 1 }, { name: 'كريم مرطب بالهيالورونيك 50 مل', quantity: 1 }] },
-  '1043': { id: 1043, status: 'completed', status_ar: 'تم التسليم', total: '189', currency: 'EGP', payment_method_title: 'الدفع عند الاستلام', date_created: '2026-12-11T09:00:00', line_items: [{ name: 'شامبو خالي من السلفات 400 مل', quantity: 1 }] },
+  '1042': { id: 1042, status: 'processing', status_ar: 'قيد التجهيز', total: '628', currency: 'EGP', payment_method_title: 'الدفع عند الاستلام', statusEn: 'being prepared', paymentEn: 'cash on delivery', itemsEn: 'Natural argan oil 100 ml x1, Hyaluronic moisturizing cream 50 ml x1', date_created: '2026-12-14T10:30:00', line_items: [{ name: 'زيت أرغان طبيعي 100 مل', quantity: 1 }, { name: 'كريم مرطب بالهيالورونيك 50 مل', quantity: 1 }] },
+  '1043': { id: 1043, status: 'completed', status_ar: 'تم التسليم', total: '189', currency: 'EGP', payment_method_title: 'الدفع عند الاستلام', statusEn: 'delivered', paymentEn: 'cash on delivery', itemsEn: 'Sulfate-free shampoo 400 ml x1', date_created: '2026-12-11T09:00:00', line_items: [{ name: 'شامبو خالي من السلفات 400 مل', quantity: 1 }] },
 };
 export const DELIVERY = {
   currency: 'EGP', cod_available: true,
   zones: [
-    { name: 'القاهرة والجيزة', fee: 60, days: '1-2 يوم عمل' },
-    { name: 'الإسكندرية والدلتا', fee: 75, days: '2-3 أيام عمل' },
-    { name: 'الصعيد والمدن الجديدة', fee: 95, days: '3-5 أيام عمل' },
+    { name: 'القاهرة والجيزة', nameEn: 'Cairo and Giza', nameFranco: 'elkahera wel giza', fee: 60, days: '1-2 يوم عمل', daysEn: '1-2 working days', daysFranco: '1-2 youm 3amal' },
+    { name: 'الإسكندرية والدلتا', nameEn: 'Alexandria and the Delta', nameFranco: 'eskendereya wel delta', fee: 75, days: '2-3 أيام عمل', daysEn: '2-3 working days', daysFranco: '2-3 ayam 3amal' },
+    { name: 'الصعيد والمدن الجديدة', nameEn: 'Upper Egypt and new cities', nameFranco: 'elsa3eed wel modon elgedida', fee: 95, days: '3-5 أيام عمل', daysEn: '3-5 working days', daysFranco: '3-5 ayam 3amal' },
   ],
   free_shipping_over: 1000, cod_note: 'الدفع عند الاستلام متاح في كل المحافظات، كاش أو بالكارت عند الباب.',
 };
@@ -28,7 +28,7 @@ async function woo(path) {
   if (!r.ok) throw new Error(`WooCommerce ${r.status}`);
   return r.json();
 }
-const clean = p => ({ id: p.id, name: p.name, price_egp: Number(p.price), regular_price_egp: Number(p.regular_price || p.price), in_stock: p.stock_status === 'instock', stock_quantity: p.stock_quantity ?? null, categories: (p.categories || []).map(c => c.name || c), description: (p.short_description || '').replace(/<[^>]+>/g, '') });
+const clean = p => ({ id: p.id, name: p.name, en: p.en, franco: p.franco, descEn: p.descEn, descFranco: p.descFranco, saving_egp: Math.max(0, Number(p.regular_price||p.price)-Number(p.price)), discount_pct: Number(p.regular_price)>Number(p.price)?Math.round((1-Number(p.price)/Number(p.regular_price))*100):0, price_egp: Number(p.price), regular_price_egp: Number(p.regular_price || p.price), in_stock: p.stock_status === 'instock', stock_quantity: p.stock_quantity ?? null, categories: (p.categories || []).map(c => c.name || c), description: (p.short_description || '').replace(/<[^>]+>/g, '') });
 export async function searchProducts({ query = '', limit = 5 } = {}) {
   const live = await woo(`products?search=${encodeURIComponent(query)}&per_page=${limit}`).catch(() => null);
   // Everyday words customers use for a need, mapped to the catalogue.

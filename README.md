@@ -1,7 +1,8 @@
 # Arabic WooCommerce store assistant
 
 A right-to-left Egyptian storefront with one customer-service chat. The
-customer asks in Arabic, for example «عندكم زيت أرغان؟ بكام؟», and the
+customer asks however Egyptians actually type — Arabic, Franco-Arabic
+(«eh elmontagat elmota7a», «feeh 3orod?») or English — and the
 assistant answers from the store's own data. Prices, stock, delivery fees,
 cash on delivery and order status are never answered from the model's
 memory: the agent must call a store tool first.
@@ -25,9 +26,15 @@ Static copy: https://karimelzoser.github.io/aiconnect-arabic-woocommerce-demo/
   orders and delivery policy in the shape of the WooCommerce REST API;
   point `WOO_URL`, `WOO_KEY` and `WOO_SECRET` at a real store and the
   same tools read live data instead.
-- If the agent endpoint cannot be reached, the page answers from the
-  catalogue it already loaded, so the customer is never left staring at
-  a broken chat.
+- The chat sends the recent conversation and the cart with every
+  question, so follow-ups («طب والشامبو؟», «ضيفه للسلة») work, and the
+  agent can add to the cart and open checkout on the page.
+- If the agent endpoint cannot be reached, `agent.mjs` answers instead:
+  the same store brain the server fallback uses, embedded in the page.
+  It understands Arabic, Franco-Arabic and English, offers, needs,
+  budgets, comparisons, complaints and context, and only quotes
+  catalogue data. `scenarios.mjs` grades 50 customer messages against
+  both the fallback and the live model route.
 - The page also carries the AI Connect chat element
   (`@tensorpass/aiconnect-elements`, Arabic locale, Arabic tool labels).
   Plain HTML on purpose: that is what a WooCommerce store integration
@@ -54,6 +61,8 @@ Static copy: https://karimelzoser.github.io/aiconnect-arabic-woocommerce-demo/
 npm install
 npm start        # http://localhost:7108
 npm test         # Arabic answers, then MCP initialize / tools/list / tools/call
+node scenarios.mjs          # 50 customer scenarios, fallback brain
+MODEL=1 node scenarios.mjs  # same 50 against the live model route
 ```
 
 There is a Dockerfile too; production is one small container behind
