@@ -163,8 +163,8 @@ table.zones td:last-child{text-align:end;font-weight:700;white-space:nowrap}
 .thinking{color:var(--muted)}
 .toolrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .toolchip{font-size:12px;color:var(--green);border:1px solid #cfe0d4;background:#eef4ef;padding:3px 9px;border-radius:99px}
-.faq{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px 2px;background:#fff}
-.faq button{border:1px solid #cfe0d4;background:#eef4ef;color:var(--green2);border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:600}
+.faq{display:flex;flex-wrap:nowrap;gap:6px;padding:8px 10px 0;background:#fff;overflow-x:auto;scrollbar-width:none}.faq::-webkit-scrollbar{display:none}
+.faq button{flex:none;white-space:nowrap;border:1px solid #cfe0d4;background:#eef4ef;color:var(--green2);border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:600}
 .faq button:disabled{opacity:.55;cursor:default}
 .askbar{display:flex;gap:8px;padding:14px;background:#fff}
 .askbar input{flex:1;min-width:0;padding:12px 14px;border:1px solid #cfccc0;border-radius:999px;font:inherit;font-size:15px;color:var(--ink)}
@@ -332,10 +332,10 @@ aiconnect-chat{--aic-inline-height:520px;--aic-font:var(--font);display:block;bo
   </div>
   <div id="log" aria-live="polite"></div>
   <div class="faq">
-    <button type="button">عندكم زيت أرغان؟ بكام؟</button>
-    <button type="button">فيه دفع عند الاستلام؟ الشحن كام للقاهرة؟</button>
+    <button type="button">زيت أرغان بكام؟</button>
+    <button type="button">الدفع والشحن؟</button>
     <button type="button">حالة الطلب 1042؟</button>
-    <button type="button">ضيف زيت أرغان للسلة وادفع أونلاين</button>
+    <button type="button">ضيف الأرغان وادفع أونلاين</button>
   </div>
   <form class="askbar" id="ask-form">
     <input id="q" placeholder="اكتب سؤالك هنا" autocomplete="off" aria-label="سؤالك لخدمة العملاء">
@@ -605,39 +605,52 @@ function goCheckout(online){window.__pay=online?'online':'cod';view='checkout';c
 function actionButtons(p){const d=document.createElement('div');d.className='msg bot';d.innerHTML='تحب أكمل لك إيه؟<div class="actionrow"></div>';const r=d.querySelector('.actionrow');const mk=(t,fn,g)=>{const b=document.createElement('button');b.className='actionbtn'+(g?' ghost':'');b.textContent=t;b.onclick=fn;r.appendChild(b);};if(p&&p.stock>0){mk('شوف المنتج',()=>{closeChat();showProduct(p);});mk('ضيفه للسلة',()=>{addToCart(p);addMsg(`تمام، ضفت «${p.name}» للسلة. تحب تكمل الدفع؟`,'bot');actionButtons(null);});}mk('افتح السلة',()=>{view='cart';openDrawer();},1);mk('الدفع أونلاين',()=>goCheckout(true));mk('الدفع عند الاستلام',()=>goCheckout(false),1);log.appendChild(d);log.scrollTop=log.scrollHeight;}
 function handleIntent(q){const p=findProduct(q);const wantsAdd=/ضيف|اضف|أضف|حط|add/i.test(q);const wantsShow=/شوف|وريني|اعرض|show|عندكم|بكام|سعر|متوفر/i.test(q);const online=/أونلاين|اونلاين|online|كارت|instapay|إنستاباي/i.test(q);const checkout=/checkout|ادفع|دفع|أكمل الطلب|اكمل الطلب|إتمام/i.test(q);if(p&&wantsAdd&&addToCart(p)){setTimeout(()=>{if(checkout)goCheckout(online);else actionButtons(null);},600);return p;}if(checkout&&cartQty()>0){setTimeout(()=>goCheckout(online),600);return p;}if(p&&wantsShow){setTimeout(()=>showProduct(p),900);}return p;}
 
+// Answers come from the store data on this page if a network route is
+// down, so the visitor never sees a connection error instead of a reply.
+function localAnswer(q){
+  const t=q.trim();
+  if (/^(hi|hello|hey|سلام|السلام عليكم|اهلا|أهلا|أهلاً|صباح الخير|مساء الخير|ازيك|عامل ايه|عامل إيه)[\s!.؟?]*$/i.test(t))
+    return 'أهلاً بيك في متجر نورا. اسألني عن منتج أو الشحن والدفع أو حالة طلبك.';
+  const om=t.match(/\d{3,}/);
+  if (/طلب|اوردر|order/i.test(t) && om){
+    const o=ORDERS[om[0]];
+    return o ? `طلبك رقم ${om[0]} حالته: ${o.status}. الإجمالي ${money(o.total)}، والدفع: ${o.payment}. المنتجات: ${o.items}.`
+             : `مش لاقي طلب برقم ${om[0]}. جرّب 1042 أو 1043، أو راجع الرقم من رسالة التأكيد.`;
+  }
+  if (/توصيل|شحن|استلام|كاش|delivery|cod|دفع/i.test(t))
+    return `الدفع عند الاستلام متاح، كاش أو كارت عند الباب. الشحن: ${ZONES.map(z=>`${z.name} ${z.fee} جنيه (${z.days})`).join('، ')}. والشحن مجاني للطلبات فوق ${money(FREE_OVER)}.`;
+  const p=findProduct(t);
+  if (p) return p.stock===0
+    ? `${p.name} غير متوفر حالياً، سعره ${money(p.price)}. أول ما يرجع هنعلن عنه هنا، وتحب أرشح لك بديل قريب؟`
+    : `${p.name}: ${money(p.price)}${p.regular>p.price?` بدل ${money(p.regular)}`:''}، ومتوفر ${p.stock} قطعة. ${p.desc}`;
+  if (/منتج|عندكم|بكام|سعر|متوفر|شعر|بشرة/i.test(t))
+    return 'عندنا زيت أرغان طبيعي، كريم مرطب بالهيالورونيك، سيروم فيتامين سي، شامبو خالي من السلفات، وماسك طين مغربي. اسألني عن أي واحد بالاسم وأقولك سعره والمخزون.';
+  return 'أقدر أساعدك في منتجات المتجر والشحن والدفع وحالة الطلب. اسألني مثلاً: زيت أرغان بكام؟';
+}
+const ASK_URL = location.hostname.endsWith('.github.io') || location.protocol === 'file:'
+  ? 'https://tensorpass-demo.srv1387868.hstgr.cloud/api/ask' : '/api/ask';
+async function postJson(url, q, ms){
+  const ctrl=new AbortController(); const t=setTimeout(()=>ctrl.abort(),ms);
+  try{
+    const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({q}),signal:ctrl.signal});
+    if(!r.ok) throw new Error(url+' '+r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
 async function ask(q){
   if (busy || !q) return;
   busy = true; sendBtn.disabled = true;
   document.querySelectorAll('.faq button').forEach(c => c.disabled = true);
   addMsg(q, 'me');
   const stopThinking = showThinking(q);
-  try {
-    let answer = '';
-    for (let attempt = 0; attempt < 2 && !answer; attempt++){
-      try {
-        const ctrl = new AbortController();
-        const timeout = setTimeout(() => ctrl.abort(), 75000);
-        const r = await fetch(AGENT_URL, {
-          method: 'POST', headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ q }), signal: ctrl.signal,
-        });
-        clearTimeout(timeout);
-        if (!r.ok) throw new Error('agent ' + r.status);
-        const data = await r.json();
-        answer = String(data.output || '').replace(/\*\*/g, '').trim();
-        if (!answer) throw new Error('empty answer');
-      } catch (e) {
-        if (attempt === 1) throw e;
-        await new Promise(res => setTimeout(res, 1500));
-      }
-    }
-    stopThinking(); addMsg(answer, 'bot'); const p=handleIntent(q); if(p||/سلة|دفع|checkout/i.test(q)) setTimeout(()=>actionButtons(p),400);
-  } catch {
-    stopThinking(); addMsg('معلش، حصلت مشكلة في الاتصال دلوقتي. جرّب تبعت سؤالك تاني بعد لحظة، ولو استمرت كلمنا وهنساعدك على طول.', 'bot');
-  } finally {
-    busy = false; sendBtn.disabled = false;
-    document.querySelectorAll('.faq button').forEach(c => c.disabled = false);
-  }
+  let answer='';
+  try { answer=String((await postJson(AGENT_URL,q,30000)).output||'').replace(/\*\*/g,'').trim(); } catch {}
+  if (!answer) try { answer=String((await postJson(ASK_URL,q,12000)).answer||'').trim(); } catch {}
+  if (!answer) answer=localAnswer(q);
+  stopThinking(); addMsg(answer, 'bot');
+  const p=handleIntent(q); if(p||/سلة|دفع|checkout/i.test(q)) setTimeout(()=>actionButtons(p),400);
+  busy = false; sendBtn.disabled = false;
+  document.querySelectorAll('.faq button').forEach(c => c.disabled = false);
 }
 addMsg('أهلاً بيك في متجر نورا. اسألني عن أي منتج أو عن الشحن والدفع عند الاستلام، أو عن حالة طلبك.', 'bot');
 document.getElementById('ask-form').addEventListener('submit', e => {
@@ -710,7 +723,7 @@ async function mountAiConnect() {
   el.setAttribute('credit', '');
   el.setAttribute('site-key', TENSORPASS_SITE_KEY);
   el.setAttribute('system', 'You are the assistant of an Egyptian Arabic WooCommerce store. Always answer in Arabic (Egyptian dialect, friendly and short). Before quoting any price, stock, delivery fee or order status, call the store tools (search_products, check_stock, delivery_cod_info, order_status). Never invent prices or availability; if a tool returns nothing, say so plainly.');
-  el.setAttribute('suggestions', JSON.stringify(['عندكم زيت أرغان؟ بكام؟', 'فيه دفع عند الاستلام؟', 'حالة الطلب 1042؟']));
+  el.setAttribute('suggestions', JSON.stringify(['زيت أرغان بكام؟', 'الدفع عند الاستلام؟', 'حالة الطلب 1042؟']));
   el.setAttribute('tool-labels', JSON.stringify({ search_products: 'بدوّر في المنتجات', check_stock: 'بشوف المخزون', delivery_cod_info: 'بشوف التوصيل والدفع', order_status: 'بشوف حالة الطلب' }));
 
   // Prefer the MCP server. If it does not answer, hand the element the
